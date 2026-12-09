@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -40,18 +40,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="./figuren/favicon/favicon.ico" rel="icon">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-3e6014c76b11d9a272b27f9db4804423.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-c5bbbc058e75d7fe2eb252bc8de6f930.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-3e6014c76b11d9a272b27f9db4804423.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-96d81f2ebf04fa0bf9c9d183997bd6d1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-200d7cc7db96b353d4577ff337d99bd5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-96d81f2ebf04fa0bf9c9d183997bd6d1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
 <link href="site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -98,7 +99,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="print.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Ga naar de hoofdinhoud</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -121,6 +122,7 @@ ul.task-list li input[type="checkbox"] {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -150,13 +152,19 @@ ul.task-list li input[type="checkbox"] {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -250,6 +258,7 @@ ul.task-list li input[type="checkbox"] {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -264,13 +273,13 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Werkbalk">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Cursusinformatie</a></li><li class="breadcrumb-item"><a href="./planning.html">Studieplanning</a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Pad"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Cursusinformatie</a></li><li class="breadcrumb-item"><a href="./planning.html">Studieplanning</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -281,7 +290,7 @@ ul.task-list li input[type="checkbox"] {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Website">
     <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
       <a href="./index.html" class="sidebar-logo-link">
       <img src="./figuren/favicon/android-chrome-512x512.png" alt="Cursusboek voor Biologische Modellen en Statistiek (voorheen: Kwantitatieve Biologie)" class="sidebar-logo light-content py-0 d-lg-inline d-none">
@@ -290,7 +299,7 @@ ul.task-list li input[type="checkbox"] {
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Biologische <br>Modellen en Statistiek</a> 
         <div class="sidebar-tools-main">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Schakel donkere modus"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Schakel donkere modus" aria-label="Schakel donkere modus"><i class="bi"></i></button>
 </div>
     </div>
       </div>
@@ -303,13 +312,10 @@ ul.task-list li input[type="checkbox"] {
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Cursusinformatie</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Cursusinformatie</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
@@ -350,13 +356,10 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
- <span class="menu-text">Basisprincipes van R</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Schakel sectie">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Basisprincipes van R</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./Programmeren/introductie_R.html" class="sidebar-item-text sidebar-link">
@@ -379,13 +382,10 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
- <span class="menu-text">Basiswiskunde</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Schakel sectie">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Basiswiskunde</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./Wiskunde/inleiding.html" class="sidebar-item-text sidebar-link">
@@ -438,13 +438,10 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
- <span class="menu-text">Biologische modellen</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Schakel sectie">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Biologische modellen</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./Modellen/intro_modellen.html" class="sidebar-item-text sidebar-link">
@@ -527,13 +524,10 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
- <span class="menu-text">Statistiek</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Schakel sectie">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Statistiek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./Statistiek/Inleiding.html" class="sidebar-item-text sidebar-link">
@@ -604,13 +598,10 @@ ul.task-list li input[type="checkbox"] {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
- <span class="menu-text">Bijlagen</span></a>
-          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Schakel sectie">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Bijlagen</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./Appendices/antwoorden_R.html" class="sidebar-item-text sidebar-link">
@@ -664,10 +655,10 @@ ul.task-list li input[type="checkbox"] {
         
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Cursusinformatie</a></li><li class="breadcrumb-item"><a href="./planning.html">Studieplanning</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Pad"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Cursusinformatie</a></li><li class="breadcrumb-item"><a href="./planning.html">Studieplanning</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title"><span id="sec-planning" class="quarto-section-identifier">Studieplanning</span></h1>
 </div>
@@ -690,8 +681,8 @@ ul.task-list li input[type="checkbox"] {
 <div class="screen-only">
 <div class="cell">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-48049342055ee541e6cc" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-48049342055ee541e6cc">{"x":{"filter":"none","vertical":false,"data":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10],["R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek"],["02/02/2026","02/02/2026","02/02/2026","03/02/2026","03/02/2026","03/02/2026","03/02/2026","03/02/2026","03/02/2026","05/02/2026","05/02/2026","05/02/2026","05/02/2026","05/02/2026","05/02/2026","09/02/2026","09/02/2026","09/02/2026","10/02/2026","10/02/2026","10/02/2026","10/02/2026","10/02/2026","10/02/2026","12/02/2026","12/02/2026","16/02/2026","16/02/2026","16/02/2026","17/02/2026","17/02/2026","17/02/2026","17/02/2026","17/02/2026","17/02/2026","19/02/2026","19/02/2026","19/02/2026","19/02/2026","19/02/2026","19/02/2026","23/02/2026","23/02/2026","23/02/2026","24/02/2026","24/02/2026","24/02/2026","24/02/2026","24/02/2026","24/02/2026","26/02/2026","26/02/2026","26/02/2026","26/02/2026","26/02/2026","26/02/2026","02/03/2026","02/03/2026","02/03/2026","03/03/2026","03/03/2026","03/03/2026","03/03/2026","03/03/2026","03/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","09/03/2026","09/03/2026","09/03/2026","10/03/2026","12/03/2026","12/03/2026","16/03/2026","16/03/2026","16/03/2026","16/03/2026","16/03/2026","17/03/2026","17/03/2026","17/03/2026","17/03/2026","17/03/2026","17/03/2026","19/03/2026","19/03/2026","19/03/2026","19/03/2026","19/03/2026","19/03/2026","23/03/2026","23/03/2026","23/03/2026","23/03/2026","23/03/2026","24/03/2026","24/03/2026","24/03/2026","24/03/2026","24/03/2026","24/03/2026","26/03/2026","26/03/2026","26/03/2026","26/03/2026","26/03/2026","26/03/2026","30/03/2026","30/03/2026","30/03/2026","30/03/2026","30/03/2026","31/03/2026","31/03/2026","31/03/2026","31/03/2026","31/03/2026","02/04/2026","02/04/2026","02/04/2026","02/04/2026","02/04/2026","02/04/2026","07/04/2026","07/04/2026","07/04/2026","07/04/2026","07/04/2026","07/04/2026","09/04/2026","09/04/2026"],["Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag"],["13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","13:30-16:30","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","23:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-17:00","09:00-10:45","13:30-16:30","13:15-15:00","15:00-16:00","15:00-16:00","16:00-17:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","15:00-16:00","16:00-17:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","15:00-16:00","16:00-17:00","16:00-17:00","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-12:45","13:30-16:30"],["","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","","1-7","8-14","","","","","1-7","8-14","8-14","1-7","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","8-14","1-7","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","8-14","1-7","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","8-14","1-7","","",""],["Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Zelfstudie","TOETS","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Deadline","Hoorcollege","Werkcollege","Werkcollege","Zelfstudie","Zelfstudie","TOETS","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Zelfstudie","TOETS STATISTIEK"],["Introductie cursus + Introductie programmeren 1","R installeren + Rstudio (H1)","R installeren + Rstudio (H1)","Basis R (H2)","Basis R (H2)","Basis R (H2)","Basis R (H2)","Basis R (H2)","","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","","Asymptoten, limieten, afgeleiden, schetsen (H7 t/m H9)","Asymptoten, limieten, afgeleiden, schetsen (H7 t/m H9)","Asymptoten, limieten, afgeleiden, schetsen (H7 t/m H9)","Responsiecollege (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","","Voorbereiding tentamen (vergeet je a4tje niet!) ","TOETS R + Basiswiskunde (H1 t/m H9)","Introductie Modellen + Exponentiele groei (H10)","Opdrachten Exponentiele groei (H10)","Opdrachten Exponentiele groei (H10)","Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","","Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","","Ruimtelijke groei (H13)","Opdrachten Ruimtelijke groei (H13)","Opdrachten Ruimtelijke groei (H13)","Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","","Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","","Zwermen en foerageren (H16)","Opdracht Zwermen en foerageren + mini-project (H16)","Opdracht Zwermen en foerageren + mini-project (H16)","Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","","Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","","Inleveren mini-project ","Responsiecollege (H10 t/m H18)","Extra WC met hulp van assistenten (H10 t/m H18)","Extra WC met hulp van assistenten (H10 t/m H18)","Leren voor tentamen (H10 t/m H18)","Leren voor tentamen (H10 t/m H18)","Toets Biologische Modellen (H10 t/m H18)","Introductie (H19), Variabelen en verdelingen (H20)","Opgaven H20","Bestudeer H19 en H20, Opgaven H20","Opgaven H20","Bestudeer H19 en H20, Opgaven H20","Vervolg Variabelen en verdelingen (H20), Onzekerheid (H21)","Opgaven H20 af, H21","Bestudeer H21","Opgaven H20 af, H21","Bestudeer H21","Bestudeer H21 &amp; H22","Kansen (H22)","Opgaven H22","Theorie en opgaven H22 af","Opgaven H22","Theorie en opgaven H22","Theorie en opgaven t/m H22 af","Kansverdelingen (H23)","Opgaven H23","Theorie en opgaven H23","Opgaven H23","Theorie en opgaven H23","Schatten en BHI's (H24)","Opgaven H24","Opgaven H24","Opgaven H24","Opgaven H24","Theorie en opgaven t/m H24 af","Introductie hypothesetoetsen (H25) en Toetsen van gemiddelden (H26)","Opgaven H25","Theorie en opgaven H25","Opgaven H25","Theorie en opgaven H25","Bestudeer H26","Vervolg Toetsen van gemiddelden (H26) en Associaties (H27)","Opgaven H26","Theorie en opgaven H26","Opgaven H26","Theorie en opgaven H26","Opgaven t/m H26 afmaken, opgaven H27","Theorie en opgaven t/m H26 afronden ","Opgaven t/m H26 afmaken, opgaven H27","Theorie en opgaven t/m H26 afronden","Bestudeer H27 en maak opgeven H27 af.","Vervolg Associaties (H27) en Lineaire Relaties (H28)","Opgaven H28","Theorie en opgaven H28","Opgaven H28","Theorie en opgaven H28","Theorie en opgaven H28 af.","Responsiecollege","Oefen en stel vragen!","Leren voor toets Statistiek","Oefen en stel vragen!","Leren voor toets Statistiek","Leren voor toets Statistiek","Leren voor toets Statistiek",""]],"container":"<table class=\"compact stripe\">\n  <thead>\n    <tr>\n      <th>Wk<\/th>\n      <th>Deel<\/th>\n      <th>Datum<\/th>\n      <th>Dag<\/th>\n      <th>Tijd<\/th>\n      <th>Grp<\/th>\n      <th>Activiteit<\/th>\n      <th>Inhoud<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":100,"scrollY":"600px","bPaginate":false,"autoWidth":false,"columnDefs":[{"width":"10px","targets":0},{"width":"120px","targets":1},{"width":"100px","targets":2},{"width":"80px","targets":3},{"width":"90px","targets":4},{"width":"30px","targets":5},{"width":"200px","targets":6},{"width":"300px","targets":7},{"className":"dt-right","targets":0},{"name":"Wk","targets":0},{"name":"Deel","targets":1},{"name":"Datum","targets":2},{"name":"Dag","targets":3},{"name":"Tijd","targets":4},{"name":"Grp","targets":5},{"name":"Activiteit","targets":6},{"name":"Inhoud","targets":7}],"order":[],"orderClasses":false,"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\nvar value=data[0]; $(this.api().cell(row, 0).node()).css({'font-size':'9.5pt'});\nvar value=data[1]; $(this.api().cell(row, 1).node()).css({'font-size':'9.5pt'});\nvar value=data[2]; $(this.api().cell(row, 2).node()).css({'font-size':'9.5pt'});\nvar value=data[3]; $(this.api().cell(row, 3).node()).css({'font-size':'9.5pt'});\nvar value=data[4]; $(this.api().cell(row, 4).node()).css({'font-size':'9.5pt'});\nvar value=data[5]; $(this.api().cell(row, 5).node()).css({'font-size':'9.5pt'});\nvar value=data[6]; $(this.api().cell(row, 6).node()).css({'font-size':'9.5pt'});\nvar value=data[7]; $(this.api().cell(row, 7).node()).css({'font-size':'9.5pt'});\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7064958e726e3e3ac41b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7064958e726e3e3ac41b">{"x":{"filter":"none","vertical":false,"data":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10],["R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","R en basiswiskunde","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Biologische modellen","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek","Statistiek"],["02/02/2026","02/02/2026","02/02/2026","03/02/2026","03/02/2026","03/02/2026","03/02/2026","03/02/2026","03/02/2026","05/02/2026","05/02/2026","05/02/2026","05/02/2026","05/02/2026","05/02/2026","09/02/2026","09/02/2026","09/02/2026","10/02/2026","10/02/2026","10/02/2026","10/02/2026","10/02/2026","10/02/2026","12/02/2026","12/02/2026","16/02/2026","16/02/2026","16/02/2026","17/02/2026","17/02/2026","17/02/2026","17/02/2026","17/02/2026","17/02/2026","19/02/2026","19/02/2026","19/02/2026","19/02/2026","19/02/2026","19/02/2026","23/02/2026","23/02/2026","23/02/2026","24/02/2026","24/02/2026","24/02/2026","24/02/2026","24/02/2026","24/02/2026","26/02/2026","26/02/2026","26/02/2026","26/02/2026","26/02/2026","26/02/2026","02/03/2026","02/03/2026","02/03/2026","03/03/2026","03/03/2026","03/03/2026","03/03/2026","03/03/2026","03/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","05/03/2026","09/03/2026","09/03/2026","09/03/2026","10/03/2026","12/03/2026","12/03/2026","16/03/2026","16/03/2026","16/03/2026","16/03/2026","16/03/2026","17/03/2026","17/03/2026","17/03/2026","17/03/2026","17/03/2026","17/03/2026","19/03/2026","19/03/2026","19/03/2026","19/03/2026","19/03/2026","19/03/2026","23/03/2026","23/03/2026","23/03/2026","23/03/2026","23/03/2026","24/03/2026","24/03/2026","24/03/2026","24/03/2026","24/03/2026","24/03/2026","26/03/2026","26/03/2026","26/03/2026","26/03/2026","26/03/2026","26/03/2026","30/03/2026","30/03/2026","30/03/2026","30/03/2026","30/03/2026","31/03/2026","31/03/2026","31/03/2026","31/03/2026","31/03/2026","02/04/2026","02/04/2026","02/04/2026","02/04/2026","02/04/2026","02/04/2026","07/04/2026","07/04/2026","07/04/2026","07/04/2026","07/04/2026","07/04/2026","09/04/2026","09/04/2026"],["Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Dinsdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Maandag","Maandag","Maandag","Maandag","Maandag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Donderdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Dinsdag","Donderdag","Donderdag"],["13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","13:30-16:30","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","23:00","13:15-15:00","15:00-16:00","16:00-17:00","09:00-17:00","09:00-10:45","13:30-16:30","13:15-15:00","15:00-16:00","15:00-16:00","16:00-17:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","15:00-16:00","16:00-17:00","16:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","13:15-15:00","15:00-16:00","15:00-16:00","16:00-17:00","16:00-17:00","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-10:45","11:00-12:45","11:00-12:45","13:15-15:00","13:15-15:00","15:00-17:00","09:00-12:45","13:30-16:30"],["","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","","1-7","8-14","","","","","1-7","8-14","8-14","1-7","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","8-14","1-7","","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","8-14","1-7","1-7","8-14","8-14","1-7","","","8-14","1-7","1-7","8-14","","","1-7","8-14","8-14","1-7","","",""],["Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Zelfstudie","TOETS","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Werkcollege","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Deadline","Hoorcollege","Werkcollege","Werkcollege","Zelfstudie","Zelfstudie","TOETS","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Hoorcollege","Werkcollege","Zelfstudie","Werkcollege","Zelfstudie","Zelfstudie","Zelfstudie","TOETS STATISTIEK"],["Introductie cursus + Introductie programmeren 1","R installeren + Rstudio (H1)","R installeren + Rstudio (H1)","Basis R (H2)","Basis R (H2)","Basis R (H2)","Basis R (H2)","Basis R (H2)","","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","Inleiding, algebra, breuken, exponenten, logaritmen (H3 t/m H6)","","Asymptoten, limieten, afgeleiden, schetsen (H7 t/m H9)","Asymptoten, limieten, afgeleiden, schetsen (H7 t/m H9)","Asymptoten, limieten, afgeleiden, schetsen (H7 t/m H9)","Responsiecollege (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","Inhaal WC + hulp assistenten (H1 t/m H9)","","Voorbereiding tentamen (vergeet je a4tje niet!) ","TOETS R + Basiswiskunde (H1 t/m H9)","Introductie Modellen + Exponentiele groei (H10)","Opdrachten Exponentiele groei (H10)","Opdrachten Exponentiele groei (H10)","Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","Opdrachten Modelleren met ODEs (H11)","","Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","Opdrachten Dichtheidseffecten (H12)","","Ruimtelijke groei (H13)","Opdrachten Ruimtelijke groei (H13)","Opdrachten Ruimtelijke groei (H13)","Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","Opdrachten Predator-prooi interacties (H14)","","Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","Opdrachten Competitie en evolutie (H15)","","Zwermen en foerageren (H16)","Opdracht Zwermen en foerageren + mini-project (H16)","Opdracht Zwermen en foerageren + mini-project (H16)","Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","Opdrachten Reacties en diffusie (H17)","","Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","Opdrachten Exciteerbare media (H18)","","Inleveren mini-project ","Responsiecollege (H10 t/m H18)","Extra WC met hulp van assistenten (H10 t/m H18)","Extra WC met hulp van assistenten (H10 t/m H18)","Leren voor tentamen (H10 t/m H18)","Leren voor tentamen (H10 t/m H18)","Toets Biologische Modellen (H10 t/m H18)","Introductie (H19), Variabelen en verdelingen (H20)","Opgaven H20","Bestudeer H19 en H20, Opgaven H20","Opgaven H20","Bestudeer H19 en H20, Opgaven H20","Vervolg Variabelen en verdelingen (H20), Onzekerheid (H21)","Opgaven H20 af, H21","Bestudeer H21","Opgaven H20 af, H21","Bestudeer H21","Bestudeer H21 &amp; H22","Kansen (H22)","Opgaven H22","Theorie en opgaven H22 af","Opgaven H22","Theorie en opgaven H22","Theorie en opgaven t/m H22 af","Kansverdelingen (H23)","Opgaven H23","Theorie en opgaven H23","Opgaven H23","Theorie en opgaven H23","Schatten en BHI's (H24)","Opgaven H24","Opgaven H24","Opgaven H24","Opgaven H24","Theorie en opgaven t/m H24 af","Introductie hypothesetoetsen (H25) en Toetsen van gemiddelden (H26)","Opgaven H25","Theorie en opgaven H25","Opgaven H25","Theorie en opgaven H25","Bestudeer H26","Vervolg Toetsen van gemiddelden (H26) en Associaties (H27)","Opgaven H26","Theorie en opgaven H26","Opgaven H26","Theorie en opgaven H26","Opgaven t/m H26 afmaken, opgaven H27","Theorie en opgaven t/m H26 afronden ","Opgaven t/m H26 afmaken, opgaven H27","Theorie en opgaven t/m H26 afronden","Bestudeer H27 en maak opgeven H27 af.","Vervolg Associaties (H27) en Lineaire Relaties (H28)","Opgaven H28","Theorie en opgaven H28","Opgaven H28","Theorie en opgaven H28","Theorie en opgaven H28 af.","Responsiecollege","Oefen en stel vragen!","Leren voor toets Statistiek","Oefen en stel vragen!","Leren voor toets Statistiek","Leren voor toets Statistiek","Leren voor toets Statistiek",""]],"container":"<table class=\"compact stripe\">\n  <thead>\n    <tr>\n      <th>Wk<\/th>\n      <th>Deel<\/th>\n      <th>Datum<\/th>\n      <th>Dag<\/th>\n      <th>Tijd<\/th>\n      <th>Grp<\/th>\n      <th>Activiteit<\/th>\n      <th>Inhoud<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":100,"scrollY":"600px","bPaginate":false,"autoWidth":false,"columnDefs":[{"width":"10px","targets":0},{"width":"120px","targets":1},{"width":"100px","targets":2},{"width":"80px","targets":3},{"width":"90px","targets":4},{"width":"30px","targets":5},{"width":"200px","targets":6},{"width":"300px","targets":7},{"className":"dt-right","targets":0},{"name":"Wk","targets":0},{"name":"Deel","targets":1},{"name":"Datum","targets":2},{"name":"Dag","targets":3},{"name":"Tijd","targets":4},{"name":"Grp","targets":5},{"name":"Activiteit","targets":6},{"name":"Inhoud","targets":7}],"order":[],"orderClasses":false,"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\nvar value=data[0]; $(this.api().cell(row, 0).node()).css({'font-size':'9.5pt'});\nvar value=data[1]; $(this.api().cell(row, 1).node()).css({'font-size':'9.5pt'});\nvar value=data[2]; $(this.api().cell(row, 2).node()).css({'font-size':'9.5pt'});\nvar value=data[3]; $(this.api().cell(row, 3).node()).css({'font-size':'9.5pt'});\nvar value=data[4]; $(this.api().cell(row, 4).node()).css({'font-size':'9.5pt'});\nvar value=data[5]; $(this.api().cell(row, 5).node()).css({'font-size':'9.5pt'});\nvar value=data[6]; $(this.api().cell(row, 6).node()).css({'font-size':'9.5pt'});\nvar value=data[7]; $(this.api().cell(row, 7).node()).css({'font-size':'9.5pt'});\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
 </div>
 </div>
 </div>
@@ -2120,15 +2111,50 @@ window._ojs.runtime.interpretFromScriptTags();
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Schakel donkere modus");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Schakel donkere modus");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -2203,11 +2229,30 @@ window._ojs.runtime.interpretFromScriptTags();
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -2221,10 +2266,72 @@ window._ojs.runtime.interpretFromScriptTags();
             if (link.getAttribute("rel") === null) {
               link.setAttribute("rel", "noopener");
             }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
             // default icon
             link.classList.add("external");
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -2238,6 +2345,7 @@ window._ojs.runtime.interpretFromScriptTags();
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -2400,44 +2508,54 @@ window._ojs.runtime.interpretFromScriptTags();
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -2536,7 +2654,10 @@ window._ojs.runtime.interpretFromScriptTags();
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollbare code","output":"Scrollbare uitvoer"};
+  </script>
+<nav class="page-navigation" aria-label="Pagina">
   <div class="nav-page nav-page-previous">
       <a href="./cursusinformatie.html" class="pagination-link" aria-label="Algemene cursusinformatie">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Algemene cursusinformatie</span>
