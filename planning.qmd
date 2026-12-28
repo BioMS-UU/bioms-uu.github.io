@@ -1,47 +1,42 @@
 # Studieplanning {#sec-planning .unnumbered}
 
-Hieronder staat de studieplanning voor de cursus. Probeer zo goed mogelijk bij te blijven! De data voor de onderstaande tabel vind je [hier](Appendices/studieplanning_2026.csv). Je kan dit eventueel ook zelf als een spreadsheet in Excel importeren, of als een data frame in R! ;)
+Hieronder staat de studieplanning voor de cursus. Probeer zo goed mogelijk bij te blijven! De data voor de onderstaande tabel vind je [hier](Appendices/studieplanning_2027.csv). Je kan dit eventueel ook zelf als een spreadsheet in Excel importeren, of als een data frame in R! ;)
 
+
+Vink af wat je gedaan hebt, dan wordt het groen. Onderaan ieder hoofdstuk kun je ook het hele hoofdstuk afvinken; dat zie je hier vanzelf terug. Je vinkjes worden alleen in je eigen browser bewaard: op een ander apparaat begin je dus opnieuw.
 
 ::: {.screen-only}
 ```{r}
-#| code-fold: true
 #| echo: false
 #| cache: false
-library(DT)
-library(datasets)
+#| output: asis
+# Gewone HTML-tabel; de vinkjes en kleuren komen uit voortgang.js
+planning <- read.csv("Appendices/studieplanning_2027.csv", sep = ";",
+                     colClasses = "character", encoding = "UTF-8")
+esc <- function(x) htmltools::htmlEscape(trimws(x), attribute = TRUE)
 
+rij <- with(planning, sprintf(
+  paste0('<tr data-id="%s" data-groep="%s"%s><td class="planning-datum">%s %s</td>',
+         '<td class="planning-tijd">%s</td><td>%s</td><td>%s</td>',
+         '<td class="planning-inhoud">%s</td></tr>'),
+  esc(paste(Datum, Tijd, Groep, Activiteit, sep = "|")), esc(Groep),
+  ifelse(grepl("toets|deadline", Activiteit, ignore.case = TRUE),
+         ' class="planning-belangrijk"', ""),
+  esc(substr(Dag, 1, 2)), esc(substr(Datum, 1, 5)),
+  esc(Tijd), esc(Groep), esc(Activiteit), esc(Inhoud)))
 
-planning <- read.csv("Appendices/studieplanning_2026.csv",sep=";")
-#planning <- planning[planning$Wk==1,]
-#planning <- planning[planning$Wk>6,]
-colnames(planning)[1] <- "Wk"
-colnames(planning)[6] <- "Grp"
-datatable(
-  planning,
-  rownames = FALSE,
-  options = list(
-    pageLength = 100,
-    scrollY = '600px',
-    bPaginate = FALSE,
-    autoWidth = FALSE,
-      columnDefs = list(
-        list(width = '10px',  targets = 0),  # Week
-        list(width = '120px',  targets = 1),  # Deel
-        list(width = '100px',  targets = 2),  # Datm
-        list(width = '80px',  targets = 3),  # Dag
-        list(width = '90px',  targets = 4),  # Tijd
-        list(width = '30px', targets = 5),  # Groep
-        list(width = '200px', targets = 6),  # Activiteit
-        list(width = '300px', targets = 7)   # Inhoud
-      )
-  ),
-  class = "compact stripe"
-) %>%
-  formatStyle(
-    columns = 1:8,
-    fontSize = '9.5pt'
-  ) 
+weken <- vapply(unique(planning$Week), function(w) {
+  i <- planning$Week == w
+  paste0('<tbody><tr class="planning-week"><th colspan="5">Week ', esc(w), ": ",
+         esc(planning$Deel[i][1]), "</th></tr>\n",
+         paste(rij[i], collapse = "\n"), "</tbody>")
+}, "")
+
+cat("```{=html}\n",
+    '<div class="planning-scroll"><table id="planning-tabel" data-quarto-disable-processing="true">',
+    "<thead><tr><th>Datum</th><th>Tijd</th><th>Groep</th><th>Activiteit</th><th>Inhoud</th></tr></thead>\n",
+    paste(weken, collapse = "\n"),
+    "</table></div>\n```\n", sep = "")
 ```
 :::
 
@@ -49,7 +44,7 @@ datatable(
 ```{r}
 #| echo: false
 #| cache: false
-# Paper version of the table above (a datatable needs JavaScript)
+# Paper version of the table above (without the tick boxes)
 knitr::kable(planning, row.names = FALSE)
 ```
 :::

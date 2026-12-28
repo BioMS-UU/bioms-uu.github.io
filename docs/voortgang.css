@@ -1,0 +1,46 @@
+/* Studieplanning en afvinken; het gedrag staat in voortgang.js */
+/* Doorschijnend, zodat ze op een lichte en een donkere pagina werken: de klasse
+   quarto-dark ontbreekt hier, omdat Quarto ook ons donkere thema "light" noemt. */
+body {
+  --vg-groen: #2b8a3e; --vg-vlak: rgba(43, 160, 67, 0.17);
+  --vg-lijn: rgba(128, 128, 128, 0.35); --vg-kop: rgba(128, 128, 128, 0.15);
+}
+
+#planning-tabel { width: 100%; font-size: 0.8rem; line-height: 1.35; border-collapse: collapse; }
+#planning-tabel th, #planning-tabel td {
+  padding: 0.35em 0.5em; text-align: left; vertical-align: top; border-bottom: 1px solid var(--vg-lijn);
+}
+#planning-tabel .planning-week th { padding-top: 0.7em; background: var(--vg-kop); font-size: 0.95rem; }
+#planning-tabel .planning-datum, #planning-tabel .planning-tijd { white-space: nowrap; }
+#planning-tabel .planning-vink { width: 2em; }
+#planning-tabel input[type=checkbox] { width: 1.1em; height: 1.1em; accent-color: var(--vg-groen); cursor: pointer; }
+#planning-tabel tr.af td { background: var(--vg-vlak); }
+#planning-tabel tr.planning-belangrijk td { font-weight: 600; }
+.planning-scroll { overflow-x: auto; }
+
+.voortgang-teller { float: right; font-weight: 400; }
+#planning-tabel tbody.af .voortgang-teller { color: var(--vg-groen); font-weight: 600; }
+.voortgang-label { white-space: nowrap; }
+.voortgang-label.af { color: #fff; background: var(--vg-groen); border-radius: 0.3em; padding: 0 0.35em; text-decoration: none; }
+
+.voortgang-balk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.5em; margin: 1em 0; font-size: 0.9rem; }
+.voortgang-wis { margin-left: auto; border: none; background: none; color: inherit; text-decoration: underline; font-size: 0.8rem; }
+
+.voortgang-hoofdstuk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.2em; margin: 2.5em 0 1.5em; }
+.voortgang-knop { padding: 0.45em 1.1em; border: 2px solid var(--vg-groen); border-radius: 0.4em; background: none; color: var(--vg-groen); font-weight: 600; }
+.voortgang-knop[aria-pressed=true] { background: var(--vg-groen); color: #fff; }
+
+/* Telefoon: datum, tijd en activiteit op een regel, de inhoud eronder */
+@media (max-width: 600px) {
+  #planning-tabel thead { display: none; }
+  #planning-tabel, #planning-tabel tbody { display: block; }
+  #planning-tabel tr:not([hidden]) { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--vg-lijn); }
+  #planning-tabel tr.af { background: var(--vg-vlak); }
+  #planning-tabel tr.af td { background: none; }
+  #planning-tabel th, #planning-tabel td { border: none; padding: 0.25em 0.4em; }
+  #planning-tabel td:empty { display: none; }
+  #planning-tabel .planning-week th { flex: 1 0 100%; }
+  #planning-tabel .planning-inhoud { flex: 1 0 100%; padding-left: 2.4em; }
+}
+
+@media print { .voortgang-hoofdstuk, .voortgang-balk { display: none !important; } }

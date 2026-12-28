@@ -25,10 +25,10 @@
   // (e.g. the dankwoord). `on` is the default.
   var GROUPS = [
     { key: "info",       label: "Cursusinformatie",                parts: ["Cursusinformatie"],     on: true },
-    { key: "modellen",   label: "Biologische modellen",            parts: ["Biologische modellen"], on: true },
+    { key: "modellen",   label: "Biologische Modellen en R",       parts: ["Biologische Modellen en R"], on: true },
     { key: "statistiek", label: "Statistiek",                      parts: ["Statistiek"],           on: true },
-    { key: "basis",      label: "Basisprincipes van R en Basiswiskunde",
-                                                                   parts: ["Basisprincipes van R", "Basiswiskunde"], on: false },
+    { key: "basis",      label: "Basiswiskunde (“week 0”)",
+                                                                   parts: ["Basiswiskunde (“week 0”)"], on: false },
     { key: "extra",      label: "Antwoorden en verdieping",        files: /^(antwoorden_.*|verdieping)\.html$/, on: false }
   ];
 
