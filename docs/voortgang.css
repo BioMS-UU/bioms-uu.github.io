@@ -1,8 +1,8 @@
-/* Studieplanning en afvinken; het gedrag staat in voortgang.js */
+/* Studieplanner en afvinken; het gedrag staat in voortgang.js */
 /* Doorschijnend, zodat ze op een lichte en een donkere pagina werken: de klasse
    quarto-dark ontbreekt hier, omdat Quarto ook ons donkere thema "light" noemt. */
 body {
-  --vg-groen: #2b8a3e; --vg-vlak: rgba(43, 160, 67, 0.17);
+  --vg-kleur: #0c96c2; --vg-vlak: rgba(12, 160, 210, 0.17);
   --vg-lijn: rgba(128, 128, 128, 0.35); --vg-kop: rgba(128, 128, 128, 0.15);
 }
 
@@ -11,24 +11,40 @@ body {
   padding: 0.35em 0.5em; text-align: left; vertical-align: top; border-bottom: 1px solid var(--vg-lijn);
 }
 #planning-tabel .planning-week th { padding-top: 0.7em; background: var(--vg-kop); font-size: 0.95rem; }
-#planning-tabel .planning-datum, #planning-tabel .planning-tijd { white-space: nowrap; }
-#planning-tabel .planning-vink { width: 2em; }
-#planning-tabel input[type=checkbox] { width: 1.1em; height: 1.1em; accent-color: var(--vg-groen); cursor: pointer; }
+#planning-tabel td:not(.planning-inhoud) { white-space: nowrap; }
 #planning-tabel tr.af td { background: var(--vg-vlak); }
 #planning-tabel tr.planning-belangrijk td { font-weight: 600; }
 .planning-scroll { overflow-x: auto; }
 
 .voortgang-teller { float: right; font-weight: 400; }
-#planning-tabel tbody.af .voortgang-teller { color: var(--vg-groen); font-weight: 600; }
-.voortgang-label { white-space: nowrap; }
-.voortgang-label.af { color: #fff; background: var(--vg-groen); border-radius: 0.3em; padding: 0 0.35em; text-decoration: none; }
+#planning-tabel tbody.af .voortgang-teller { color: var(--vg-kleur); font-weight: 600; }
+/* Kolommen Af en Herkauwd: open rondje = nog niet, gevuld met vinkje = wel */
+#planning-tabel .voortgang-kolom { width: 1%; text-align: right; white-space: nowrap; }
+.voortgang-regel { display: flex; align-items: center; justify-content: flex-end; gap: 0.5em; height: 1.6em; }
+.voortgang-naam, .voortgang-stand { opacity: 0.75; }
+.voortgang-stand.af { color: var(--vg-kleur); font-weight: 600; opacity: 1; }
+.voortgang-vink {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 1.5em; height: 1.5em; padding: 0; border: 1.5px solid rgba(128, 128, 128, 0.8); border-radius: 50%;
+  background: none; color: #fff; font-size: 0.75rem; font-weight: 600; line-height: 1;
+}
+button.voortgang-vink:not(:disabled) { cursor: pointer; }
+button.voortgang-vink:not(:disabled):hover { border-color: var(--vg-kleur); }
+.voortgang-vink:disabled { border-style: dotted; opacity: 0.45; }
+.voortgang-vink.af { background: var(--vg-kleur); border-color: var(--vg-kleur); }
 
 .voortgang-balk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.5em; margin: 1em 0; font-size: 0.9rem; }
-.voortgang-wis { margin-left: auto; border: none; background: none; color: inherit; text-decoration: underline; font-size: 0.8rem; }
+.voortgang-wis { display: block; margin: 0.8em 0 0 auto; border: none; background: none; color: inherit; text-decoration: underline; font-size: 0.8rem; }
 
-.voortgang-hoofdstuk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.2em; margin: 2.5em 0 1.5em; }
-.voortgang-knop { padding: 0.45em 1.1em; border: 2px solid var(--vg-groen); border-radius: 0.4em; background: none; color: var(--vg-groen); font-weight: 600; }
-.voortgang-knop[aria-pressed=true] { background: var(--vg-groen); color: #fff; }
+.voortgang-hoofdstuk { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5em 1.2em; margin: 2.5em 0 1.5em; }
+.voortgang-knop { padding: 0.45em 1.1em; border: 2px solid var(--vg-kleur); border-radius: 0.4em; background: none; color: var(--vg-kleur); font-weight: 600; }
+.voortgang-titel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3em 1em; }
+.voortgang-knop-titel { padding: 0.25em 0.8em; border-width: 1px; font-size: 0.85rem; white-space: nowrap; }
+.voortgang-rechts { display: flex; align-items: center; gap: 0.7em; }
+.voortgang-icoon { color: var(--vg-kleur); font-size: 1.25rem; line-height: 1; text-decoration: none; }
+.voortgang-icoon:hover { opacity: 0.7; color: var(--vg-kleur); }
+.voortgang-knop[hidden] { display: none; }
+.voortgang-knop[aria-pressed=true] { background: var(--vg-kleur); color: #fff; }
 
 /* Telefoon: datum, tijd en activiteit op een regel, de inhoud eronder */
 @media (max-width: 600px) {
@@ -39,8 +55,11 @@ body {
   #planning-tabel tr.af td { background: none; }
   #planning-tabel th, #planning-tabel td { border: none; padding: 0.25em 0.4em; }
   #planning-tabel td:empty { display: none; }
+  #planning-tabel td.voortgang-kolom { display: flex; gap: 0.5em; width: auto; }
+  #planning-tabel td.voortgang-kolom:empty { display: none; }
+  #planning-tabel td.voortgang-kolom::before { content: attr(data-kop); line-height: 1.6em; opacity: 0.75; }
   #planning-tabel .planning-week th { flex: 1 0 100%; }
-  #planning-tabel .planning-inhoud { flex: 1 0 100%; padding-left: 2.4em; }
+  #planning-tabel .planning-inhoud { flex: 1 0 100%;  }
 }
 
-@media print { .voortgang-hoofdstuk, .voortgang-balk { display: none !important; } }
+@media print { .voortgang-hoofdstuk, .voortgang-rechts, .voortgang-wis, .voortgang-balk { display: none !important; } }

@@ -1,12 +1,18 @@
-// Voortgang bijhouden: hoofdstukken en activiteiten afvinken.
+// Voortgang bijhouden: hoofdstukken afvinken.
 //
-// Op elke genummerde hoofdstukpagina komt onderaan een knop "afgerond".
-// Op de studieplanning (planning.qmd, <table id="planning-tabel">):
-//   - elke regel krijgt een vinkje, en wordt groen als hij af is;
-//   - elk hoofdstuknummer (H12) wordt een link, groen als het hoofdstuk af is;
-//   - een regel over losse hoofdstukken telt vanzelf als af zodra die
-//     hoofdstukken af zijn. Regels met een reeks (H10 t/m H18: responsie,
-//     toets) vinkt de student zelf af. Een eigen klik wint altijd.
+// Er zijn twee vinkjes per genummerd hoofdstuk: "af", en daarna "herkauwd"
+// (opnieuw bekeken voor de toets). Ze staan op de pagina van het hoofdstuk
+// (naast de titel en onderaan) en in de studieplanner.
+//
+// De studieplanner (planning.qmd, <table id="planning-tabel">) krijgt kolommen
+// "Af" en "Herkauwd". Die worden gevuld op basis van de tekst in Inhoud:
+//   - H12: een vakje in beide kolommen, bij het eerste hoorcollege over H12;
+//   - H10 t/m H18: hoeveel er af en herkauwd zijn;
+//   - [Rstudio installeren]: een losse taak, alleen in "Af", telt niet mee in de
+//     tellers. Staat er direct "(H1)" achter, dan linkt de taak naar H1;
+//   - Basiswiskunde: staat altijd op af, telt niet mee;
+// Een regel kleurt mee als alle hoofdstukken die erin staan af zijn (behalve
+// toetsen en deadlines).
 //
 // Welk nummer bij welke pagina hoort komt uit de zijbalk, dus bij hernummeren
 // hoeft hier niets te veranderen. Alles staat in localStorage: alleen in de
@@ -17,13 +23,14 @@
   var KEY = "bms-voortgang";
   var kanOpslaan = true;
 
-  // h: afgeronde hoofdstukken (op bestandsnaam), r: regels waarop zelf is
-  // geklikt (1 = af, 0 = niet af), groep: gekozen werkgroep ("" = alles)
+  // h: hoofdstukken die af zijn (op bestandsnaam) en taken ("taak:naam"),
+  // t: hoofdstukken die herkauwd zijn (tweede keer),
+  // groep: gekozen werkgroep ("" = nog niet gekozen)
   function lees() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* leeg of geblokkeerd */ }
     s = s && typeof s === "object" ? s : {};
-    return { h: s.h || {}, r: s.r || {}, groep: s.groep || "" };
+    return { h: s.h || {}, t: s.t || {}, groep: s.groep || "" };
   }
   var staat = lees();
 
@@ -58,110 +65,201 @@
     return uit;
   }
 
-  // -- knop onderaan een hoofdstuk -------------------------------------------
-  function hoofdstukKnop() {
+  // De eerste pagina van het deel Basiswiskunde, herkend aan de naam in de zijbalk
+  function wiskundeUrl() {
+    var url = "";
+    document.querySelectorAll("#quarto-sidebar .sidebar-item-section").forEach(function (deel) {
+      var naam = deel.querySelector(":scope > .sidebar-item-container .menu-text");
+      var a = deel.querySelector("ul a.sidebar-link[href]");
+      if (naam && a && /^Basiswiskunde/.test(naam.textContent.trim())) url = a.href;
+    });
+    return url;
+  }
+
+  function klaar(p) { return !!staat.h[p]; }
+  function wissel(p, veld) {
+    staat = lees();
+    if (staat[veld][p]) delete staat[veld][p]; else staat[veld][p] = 1;
+    if (!staat.h[p]) delete staat.t[p];  // niet af, dus ook niet herkauwd
+    bewaar();
+    ververs();
+  }
+
+  // -- knoppen naast de titel en onderaan een hoofdstuk ----------------------
+  function hoofdstukKnoppen() {
     var main = document.querySelector("main#quarto-document-content");
-    var num = main && main.querySelector("h1.title .chapter-number");
+    var titel = main && main.querySelector("h1.title");
+    if (!titel) return null;
+    var hier = pad(location.href);
+    var num = titel.querySelector(".chapter-number");
     if (!num || !/^\d+$/.test(num.textContent.trim())) return null;
     var naam = "H" + num.textContent.trim();
-    var hier = pad(location.href);
 
     var vak = el("div", "voortgang-hoofdstuk");
-    var knop = el("button", "voortgang-knop");
-    knop.type = "button";
-    var link = el("a", "", "Naar de studieplanning");
+    var knoppen = [el("button", "voortgang-knop voortgang-knop-titel"), el("button", "voortgang-knop")];
+    var link = el("a", "", "Naar de studieplanner");
     var planning = document.querySelector('#quarto-sidebar a[href$="planning.html"]');
-    vak.appendChild(knop);
+    var herkauw = el("button", "voortgang-knop");
+    herkauw.type = "button";
+    herkauw.title = "Vink dit pas aan als je het hoofdstuk opnieuw hebt bekeken voor de toets";
+    herkauw.addEventListener("click", function () { wissel(hier, "t"); });
+    vak.appendChild(knoppen[1]);
+    vak.appendChild(herkauw);
     if (planning) { link.href = planning.href; vak.appendChild(link); }
 
     var noten = main.querySelector(":scope > .footnotes-end-of-document, :scope > #quarto-appendix");
     main.insertBefore(vak, noten);
 
-    function teken() {
-      var af = !!staat.h[hier];
-      knop.textContent = af ? "✓ " + naam + " afgerond" : naam + " afvinken";
-      knop.setAttribute("aria-pressed", af);
+    // Naast de h1, niet erin: anders hoort de knop bij de titel zelf
+    titel.parentNode.classList.add("voortgang-titel");
+    var rechts = el("div", "voortgang-rechts");
+    rechts.appendChild(knoppen[0]);
+    if (planning) {
+      var icoon = el("a", "voortgang-icoon");
+      icoon.href = planning.href;
+      icoon.title = "Naar de studieplanner";
+      icoon.setAttribute("aria-label", icoon.title);
+      icoon.appendChild(el("i", "bi bi-calendar-check"));
+      rechts.appendChild(icoon);
     }
-    knop.addEventListener("click", function () {
-      staat = lees();
-      if (staat.h[hier]) delete staat.h[hier]; else staat.h[hier] = 1;
-      bewaar();
-      teken();
+    titel.insertAdjacentElement("afterend", rechts);
+
+    function teken() {
+      var af = klaar(hier), herkauwd = !!staat.t[hier];
+      herkauw.hidden = !af;
+      herkauw.textContent = herkauwd ? "✓ " + naam + " herkauwd" : naam + " herkauwd?";
+      herkauw.setAttribute("aria-pressed", herkauwd);
+      knoppen.forEach(function (knop) {
+        knop.textContent = af ? "✓ " + naam + " afgerond" : naam + " afvinken";
+        knop.setAttribute("aria-pressed", af);
+      });
+    }
+    knoppen.forEach(function (knop) {
+      knop.type = "button";
+      knop.addEventListener("click", function () { wissel(hier, "h"); });
     });
     return teken;
   }
 
-  // -- studieplanning --------------------------------------------------------
+  // -- studieplanner ---------------------------------------------------------
   function planningTabel() {
     var tabel = document.getElementById("planning-tabel");
     if (!tabel) return null;
-    var hfst = hoofdstukken();
+    var hfst = hoofdstukken(), wiskUrl = wiskundeUrl();
 
-    // "H12" en "H10 t/m H18" in de tekst vervangen door labels
-    function labels(cel) {
-      var tekst = cel.textContent, re = /H(\d+)(?: t\/m H(\d+))?/g, m, vorige = 0;
-      var uit = { labels: [], reeks: false };
+    [["Af", "Gelezen en opgaven gemaakt"], ["Herkauwd", "Opnieuw bekeken voor de toets"]].forEach(function (k) {
+      var th = el("th", "voortgang-kolom", k[0]);
+      th.title = k[1];
+      tabel.querySelector("thead tr").appendChild(th);
+    });
+
+    // Maakt links van de hoofdstuknummers, en geeft terug wat er in de cel staat
+    function lijst(cel) {
+      var tekst = cel.textContent, uit = [], vorige = 0, m;
+      var re = /\[([^\]]+)\](?: \(H(\d+)\))?|H(\d+)(?: t\/m H(\d+))?|Basiswiskunde/g;
       cel.textContent = "";
+      function link(t, naar) {
+        var a = el(naar ? "a" : "span", "", t);
+        if (naar) { a.href = naar.url; if (naar.titel) a.title = naar.titel; }
+        cel.appendChild(a);
+      }
       while ((m = re.exec(tekst))) {
         cel.appendChild(document.createTextNode(tekst.slice(vorige, m.index)));
         vorige = re.lastIndex;
-        var van = +m[1], tot = m[2] ? +m[2] : van, paden = [];
-        for (var i = van; i <= tot; i++) if (hfst[i]) paden.push(hfst[i].pad);
-        if (!paden.length) { cel.appendChild(document.createTextNode(m[0])); continue; }
-        var node = el(m[2] ? "span" : "a", "voortgang-label", m[0]);
-        if (!m[2]) { node.href = hfst[van].url; node.title = hfst[van].titel; }
-        cel.appendChild(node);
-        uit.labels.push({ node: node, tekst: m[0], paden: paden });
-        if (m[2]) uit.reeks = true;
+        if (m[1]) {
+          link(m[1], hfst[m[2]]);
+          uit.push({ soort: "taak", naam: m[1], titel: m[1], paden: ["taak:" + m[1]] });
+        } else if (m[4]) {
+          link(m[0]);
+          var paden = [];
+          for (var i = +m[3]; i <= +m[4]; i++) if (hfst[i]) paden.push(hfst[i].pad);
+          if (paden.length) uit.push({ soort: "reeks", naam: m[0], titel: m[0], paden: paden });
+        } else if (m[3]) {
+          link(m[0], hfst[m[3]]);
+          if (hfst[m[3]]) uit.push({ soort: "hoofdstuk", naam: m[0], titel: m[0] + " " + hfst[m[3]].titel, paden: [hfst[m[3]].pad] });
+        } else {
+          link(m[0], wiskUrl && { url: wiskUrl });
+          uit.push({ soort: "wiskunde", naam: m[0], titel: m[0], paden: [] });
+        }
       }
       cel.appendChild(document.createTextNode(tekst.slice(vorige)));
       return uit;
     }
 
-    tabel.querySelector("thead tr").insertBefore(el("th", "", "Af"), tabel.querySelector("thead th"));
-    var weken = [];
+    // Een vakje in de kolom "h" (af) of "t" (herkauwd)
+    function vakje(item, veld) {
+      var regel = el("span", "voortgang-regel");
+      if (veld === "h" && item.soort === "hoofdstuk") regel.appendChild(el("span", "voortgang-naam", item.naam));
+      var los = item.soort === "hoofdstuk" || (item.soort === "taak" && veld === "h");
+      var v = { regel: regel, item: item, veld: veld, los: los, node: el(los ? "button" : "span", los ? "voortgang-vink" : "voortgang-stand") };
+      if (los) {
+        v.node.type = "button";
+        v.node.addEventListener("click", function () { wissel(item.paden[0], veld); });
+      } else if (item.soort === "wiskunde" && veld === "h") {
+        v.node.className = "voortgang-vink af";
+        v.node.textContent = "✓";
+        v.node.title = "Basiswiskunde: we gaan ervan uit dat je dit beheerst";
+      }
+      regel.appendChild(v.node);
+      return v;
+    }
+
+    var weken = [], vakjes = [], gezien = {}, alles = [];
+    // Hoofdstukken met een eigen hoorcollege krijgen hun vakjes op die regel
+    function isHC(tr) { return tr.cells[3].textContent.trim() === "Hoorcollege"; }
+    var inHC = {};
+    tabel.querySelectorAll("tr[data-id]").forEach(function (tr) {
+      if (isHC(tr)) (tr.querySelector(".planning-inhoud").textContent.match(/H\d+/g) || []).forEach(function (h) { inHC[h] = true; });
+    });
     tabel.querySelectorAll("tbody").forEach(function (tb) {
       var kop = tb.querySelector(".planning-week th");
-      kop.colSpan += 1;
-      var week = { tb: tb, teller: el("span", "voortgang-teller"), rijen: [] };
+      kop.colSpan += 2;
+      var week = { tb: tb, teller: el("span", "voortgang-teller"), rijen: [], stof: [] };
       kop.appendChild(week.teller);
       tb.querySelectorAll("tr[data-id]").forEach(function (tr) {
-        var l = labels(tr.querySelector(".planning-inhoud"));
-        var rij = { tr: tr, id: tr.dataset.id, groep: tr.dataset.groep, labels: l.labels, reeks: l.reeks };
-        var td = el("td", "planning-vink");
-        rij.vink = el("input");
-        rij.vink.type = "checkbox";
-        rij.vink.setAttribute("aria-label", "Afgerond: " + tr.textContent.replace(/\s+/g, " ").trim());
-        td.appendChild(rij.vink);
-        tr.insertBefore(td, tr.firstChild);
-        rij.vink.addEventListener("change", function () {
-          var aan = rij.vink.checked;
-          staat = lees();
-          if (aan === vanzelf(rij)) delete staat.r[rij.id]; else staat.r[rij.id] = aan ? 1 : 0;
-          bewaar();
-          teken();
+        var groep = tr.dataset.groep, belangrijk = tr.classList.contains("planning-belangrijk");
+        var items = lijst(tr.querySelector(".planning-inhoud"));
+        var cellen = { h: el("td", "voortgang-kolom"), t: el("td", "voortgang-kolom") };
+        cellen.h.dataset.kop = "Af";
+        cellen.t.dataset.kop = "Herkauwd";
+        items.forEach(function (item) {
+          // Reeksen zijn herhaling voor de toets, en tellen niet als stof van die week
+          if (item.soort === "hoofdstuk") [week.stof, alles].forEach(function (s) {
+            if (s.indexOf(item.paden[0]) === -1) s.push(item.paden[0]);
+          });
+          // De vakjes staan alleen waar iets voor het eerst voorkomt (en bij de
+          // toets), niet bij elk werkcollege en elke zelfstudie opnieuw
+          if (!belangrijk && (gezien[item.naam + "|"] || gezien[item.naam + "|" + groep])) return;
+          if (item.soort === "hoofdstuk" && inHC[item.naam] && !isHC(tr)) return;
+          gezien[item.naam + "|" + groep] = true;
+          ["h", "t"].forEach(function (veld) {
+            if (veld === "t" && (item.soort === "taak" || item.soort === "wiskunde")) return;
+            var v = vakje(item, veld);
+            cellen[veld].appendChild(v.regel);
+            vakjes.push(v);
+          });
         });
-        week.rijen.push(rij);
+        tr.appendChild(cellen.h);
+        tr.appendChild(cellen.t);
+        week.rijen.push({
+          tr: tr, groep: groep, belangrijk: belangrijk,
+          items: items.filter(function (i) { return i.soort !== "wiskunde"; })
+        });
       });
       weken.push(week);
     });
 
-    function klaar(p) { return !!staat.h[p]; }
-    function vanzelf(rij) {
-      return !rij.reeks && rij.labels.length > 0 &&
-        rij.labels.every(function (l) { return l.paden.every(klaar); });
-    }
-
-    // balk boven de tabel: groep kiezen, totaal, wissen
+    // balk boven de tabel: groep kiezen en totaal; de wisknop komt eronder
     var balk = el("div", "voortgang-balk");
     var keuze = el("label", "", "Mijn groep: ");
     var select = el("select");
-    var groepen = [""];
+    var groepen = [];
     weken.forEach(function (w) {
-      w.rijen.forEach(function (r) { if (groepen.indexOf(r.groep) === -1) groepen.push(r.groep); });
+      w.rijen.forEach(function (r) { if (r.groep && groepen.indexOf(r.groep) === -1) groepen.push(r.groep); });
     });
+    groepen.sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
     groepen.forEach(function (g) {
-      var o = el("option", "", g ? "groep " + g : "alle groepen");
+      var o = el("option", "", "groep " + g);
       o.value = g;
       select.appendChild(o);
     });
@@ -170,8 +268,9 @@
     totaal.setAttribute("aria-live", "polite");
     var wis = el("button", "voortgang-wis", "Alles wissen");
     wis.type = "button";
-    [keuze, totaal, wis].forEach(function (n) { balk.appendChild(n); });
+    [keuze, totaal].forEach(function (n) { balk.appendChild(n); });
     tabel.parentNode.insertBefore(balk, tabel);
+    tabel.insertAdjacentElement("afterend", wis);
 
     select.addEventListener("change", function () {
       staat = lees();
@@ -181,42 +280,50 @@
     });
     wis.addEventListener("click", function () {
       if (!window.confirm("Weet je zeker dat je al je vinkjes wilt wissen?")) return;
-      staat = { h: {}, r: {}, groep: lees().groep };
+      staat = { h: {}, t: {}, groep: lees().groep };
       bewaar();
       teken();
     });
 
     function teken() {
-      var af = 0, alles = 0;
-      var groep = groepen.indexOf(staat.groep) === -1 ? "" : staat.groep;
+      var groep = groepen.indexOf(staat.groep) === -1 ? groepen[0] : staat.groep;  // standaard de eerste groep
       select.value = groep;
+      vakjes.forEach(function (v) {
+        var n = v.item.paden.filter(function (p) { return !!staat[v.veld][p]; }).length, m = v.item.paden.length;
+        if (v.los) {
+          var af = n === 1, dicht = v.veld === "t" && !klaar(v.item.paden[0]);
+          v.node.textContent = af ? "✓" : "";
+          v.node.classList.toggle("af", af);
+          v.node.disabled = dicht;
+          v.node.setAttribute("aria-pressed", af);
+          v.node.setAttribute("aria-label", v.item.titel + (v.veld === "h" ? ": af" : ": herkauwd"));
+          v.node.title = dicht ? "Eerst het hoofdstuk zelf afvinken"
+            : v.veld === "h" ? (af ? "Af" : "Nog niet af")
+            : (af ? "Herkauwd" : "Vink dit pas aan als je het hoofdstuk opnieuw hebt bekeken voor de toets");
+        } else if (v.item.soort === "reeks") {
+          v.node.textContent = n + "/" + m;
+          v.node.classList.toggle("af", n === m);
+        }
+      });
       weken.forEach(function (w) {
-        var n = 0, zichtbaar = 0;
         w.rijen.forEach(function (r) {
-          var aan = r.id in staat.r ? !!staat.r[r.id] : vanzelf(r);
-          r.vink.checked = aan;
-          r.tr.classList.toggle("af", aan);
           r.tr.hidden = !!(groep && r.groep && r.groep !== groep);
-          r.labels.forEach(function (l) {
-            var k = l.paden.filter(klaar).length, m = l.paden.length;
-            l.node.classList.toggle("af", k === m);
-            l.node.textContent = (k === m ? "✓ " : "") + l.tekst +
-              (m > 1 && k > 0 && k < m ? " (" + k + "/" + m + ")" : "");
-          });
-          if (!r.tr.hidden) { zichtbaar++; if (aan) n++; }
+          r.tr.classList.toggle("af", !r.belangrijk && r.items.length > 0 &&
+            r.items.every(function (i) { return i.paden.every(klaar); }));
         });
-        w.teller.textContent = n + "/" + zichtbaar;
-        w.tb.classList.toggle("af", n === zichtbaar);
-        af += n; alles += zichtbaar;
+        var n = w.stof.filter(klaar).length, m = w.stof.length;
+        w.teller.textContent = !m ? "" : (n === m ? "✓ " : "") + n + "/" + m + (m === 1 ? " hoofdstuk" : " hoofdstukken");
+        w.tb.classList.toggle("af", m > 0 && n === m);
       });
       totaal.textContent = kanOpslaan
-        ? af + " van " + alles + " afgerond"
-        : "Je browser slaat vinkjes niet op (privévenster?)";
+        ? alles.filter(klaar).length + " van " + alles.length + " hoofdstukken af, " +
+          alles.filter(function (p) { return !!staat.t[p]; }).length + " herkauwd"
+        : "Je browser slaat je voortgang niet op (privévenster?)";
     }
     return teken;
   }
 
-  var tekenaars = [hoofdstukKnop(), planningTabel()].filter(Boolean);
+  var tekenaars = [hoofdstukKnoppen(), planningTabel()].filter(Boolean);
   function ververs() {
     staat = lees();
     tekenaars.forEach(function (f) { f(); });
