@@ -5,12 +5,12 @@
 // (naast de titel en onderaan) en in de studieplanner.
 //
 // De studieplanner (planning.qmd, <table id="planning-tabel">) krijgt kolommen
-// "Af" en "Herkauwd". Die worden gevuld op basis van de tekst in Inhoud:
+// "Af" en "🐮" (herkauwd). Die worden gevuld op basis van de tekst in Inhoud:
 //   - H12: een vakje in beide kolommen, bij het eerste hoorcollege over H12;
 //   - H10 t/m H18: hoeveel er af en herkauwd zijn;
 //   - [Rstudio installeren]: een losse taak, alleen in "Af", telt niet mee in de
 //     tellers. Staat er direct "(H1)" achter, dan linkt de taak naar H1;
-//   - Basiswiskunde: staat altijd op af, telt niet mee;
+//   - Basiswiskunde: staat altijd op af (ook de kleur van de regel), telt niet mee;
 // Een regel kleurt mee als alle hoofdstukken die erin staan af zijn (behalve
 // toetsen en deadlines).
 //
@@ -147,9 +147,14 @@
     if (!tabel) return null;
     var hfst = hoofdstukken(), wiskUrl = wiskundeUrl();
 
-    [["Af", "Gelezen en opgaven gemaakt"], ["Herkauwd", "Opnieuw bekeken voor de toets"]].forEach(function (k) {
-      var th = el("th", "voortgang-kolom", k[0]);
-      th.title = k[1];
+    [["Af", "Af: gelezen en opgaven gemaakt"], ["🐮", "Herkauwd: opnieuw bekeken voor de toets"]].forEach(function (k) {
+      var th = el("th", "voortgang-kolom");
+      var kop = el("span", "voortgang-kop", k[0]);
+      kop.dataset.uitleg = k[1];  // verschijnt direct bij aanwijzen of aantikken (css)
+      kop.tabIndex = 0;
+      kop.setAttribute("aria-label", k[1]);
+      if (k[0] === "🐮") kop.classList.add("voortgang-koe");
+      th.appendChild(kop);
       tabel.querySelector("thead tr").appendChild(th);
     });
 
@@ -221,7 +226,7 @@
         var items = lijst(tr.querySelector(".planning-inhoud"));
         var cellen = { h: el("td", "voortgang-kolom"), t: el("td", "voortgang-kolom") };
         cellen.h.dataset.kop = "Af";
-        cellen.t.dataset.kop = "Herkauwd";
+        cellen.t.dataset.kop = "🐮";
         items.forEach(function (item) {
           // Reeksen zijn herhaling voor de toets, en tellen niet als stof van die week
           if (item.soort === "hoofdstuk") [week.stof, alles].forEach(function (s) {
@@ -242,8 +247,7 @@
         tr.appendChild(cellen.h);
         tr.appendChild(cellen.t);
         week.rijen.push({
-          tr: tr, groep: groep, belangrijk: belangrijk,
-          items: items.filter(function (i) { return i.soort !== "wiskunde"; })
+          tr: tr, groep: groep, belangrijk: belangrijk, items: items
         });
       });
       weken.push(week);

@@ -1,8 +1,8 @@
 # Studieplanner {#sec-planning .unnumbered}
 
-Hieronder staat de studieplanner voor de cursus. Probeer zo goed mogelijk bij te blijven! De data voor de onderstaande tabel vind je [hier](Appendices/studieplanning_2027.csv). Je kan dit eventueel ook zelf als een spreadsheet in Excel importeren, of als een data frame in R! ;)
+Hieronder staat de studieplanner voor de cursus. Probeer zo goed mogelijk bij te blijven! De planning kun je [hier](Appendices/studieplanning_2027.xlsx) ook als Excel-bestand downloaden, of inlezen als een data frame in R! ;)
 
-Onderaan ieder hoofdstuk kun je het hoofdstuk afvinken; dat zie je hier vanzelf terug. Heb je een hoofdstuk opnieuw bekeken voor de toets? Vink het dan ook als **herkauwd** af. Toch fijn om te zien hoe ver je al bent :)
+Rechtsboven en onderaan ieder hoofdstuk kun je het hoofdstuk afvinken; dat zie je hier vanzelf terug. Heb je een hoofdstuk opnieuw bekeken voor de toets? Vink het dan ook als **herkauwd** af (🐮). Toch fijn om te zien hoe ver je al bent :)
 
 ::: {.screen-only}
 ```{r}
@@ -10,8 +10,24 @@ Onderaan ieder hoofdstuk kun je het hoofdstuk afvinken; dat zie je hier vanzelf 
 #| cache: false
 #| output: asis
 # Gewone HTML-tabel; de vinkjes en kleuren komen uit voortgang.js
-planning <- read.csv("Appendices/studieplanning_2027.csv", sep = ";",
-                     colClasses = "character", encoding = "UTF-8")
+# Bron: het tabblad "Planning" van dit Excel-bestand. Nodig: install.packages("readxl")
+bestand <- "Appendices/studieplanning_2027.xlsx"
+planning <- as.data.frame(readxl::read_excel(bestand, sheet = "Planning", .name_repair = "minimal"))
+planning <- planning[c("Deel", "Datum", "Tijd", "Groep", "Activiteit", "Inhoud")]
+planning <- planning[rowSums(!is.na(planning)) > 0, ]
+if (!inherits(planning$Datum, "POSIXct") || anyNA(planning$Datum))
+  stop("Studieplanning: niet elke regel in ", bestand, " heeft een geldige datum")
+
+# Week en dag volgen uit de datum; week 0 begint op de eerste maandag
+datum <- as.Date(planning$Datum)
+planning$Week <- as.integer(datum - min(datum)) %/% 7
+planning$Dag <- c("Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag",
+                  "Zaterdag")[as.POSIXlt(datum)$wday + 1]
+planning$Datum <- format(datum, "%d/%m/%Y")
+planning[] <- lapply(planning, function(k) ifelse(is.na(k), "", as.character(k)))
+planning <- planning[order(datum, planning$Tijd),
+                     c("Week", "Deel", "Datum", "Dag", "Tijd", "Groep", "Activiteit", "Inhoud")]
+
 esc <- function(x) htmltools::htmlEscape(trimws(x), attribute = TRUE)
 
 rij <- with(planning, sprintf(
