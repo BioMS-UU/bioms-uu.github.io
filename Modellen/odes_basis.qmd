@@ -1,3 +1,5 @@
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
 {{< include ../_macros.tex >}}
 
 # Modelleren met ODEs {#sec-odes}
@@ -124,16 +126,12 @@ We zouden kunnen overwegen om niet de groeisnelheid aan te passen, maar in plaat
 
 Om de grootte van onze tijdstap aan te passen, kunnen we het R-script uit de opgaven van het vorige onderdeel hergebruiken: 
 
-```{r}
-#| eval: false
-#| echo: true
-#| code-fold: false
-#| 
+```{webr}
 # definieren van begin aantal konijnen
 N <- 24
 r <- 2
 
-# herhaal 40 keer de groei-vergelkijking, waarbij elke stap staat voor een HALF jaar
+# herhaal 40 keer de groei-vergelijking, elke stap staat voor een HALF jaar
 for (t in 1:40){
   N[t+1] <- r*N[t]*(1-(N[t]/10^9))
 }
@@ -501,8 +499,7 @@ Rode bloedcellen worden in het beenmerg geproduceerd met een snelheid $p$ cellen
 
 Je hebt geleerd dat het vinden van algemene oplossingen van ODEs heel moeilijk kan zijn (met andere woorden, de exacte functie $B(t)$ vinden die aan onze bloedcellen-ODE voldoet is lastig). We kunnen echter een specifieke oplossing van een ODE wel berekenen, als we tenminste de begin-hoeveelheid en de parameters van het model invullen. Dan kunnen we met R numeriek doorrekenen wat er gaat gebeuren. **Analyseer het onderstaande script regel voor regel, en lees de comments en zorg dat je begrijpt wat er gebeurt**.
 
-```{r}
-#| eval: false
+```{webr}
 # Stap 1: stel parameters in
 p <- 2e11    
 d <- 1/120   
@@ -528,7 +525,8 @@ for (t in 1:500) {
 }
 
 # Stap 7: plot de tijdserie
-plot(B, xlab="Tijd in dagen", ylab="Aantal rode bloedcellen", type="l", col="seagreen", lwd=2)
+plot(B, xlab="Tijd in dagen", ylab="Aantal rode bloedcellen",
+     type="l", col="seagreen", lwd=2)
 ```
 
   g. In 'Stap 4' rekent het script de hoeveelheid verandering in $B$ uit. Waarom geeft de functie $0$ terug? 
@@ -546,8 +544,7 @@ plot(B, xlab="Tijd in dagen", ylab="Aantal rode bloedcellen", type="l", col="sea
 
 We hebben eerder een R-script bekeken die een tijdserie produceert van een  differentievergelijking voor logistische konijnengroei. We kunnen in deze differentievergelijking ook de parameter $K$ gebruiken om de groei te stoppen. De code ziet er dan ongeveer zo uit: 
 
-```{r}
-#| eval: false
+```{webr}
 # SIMPEL SCRIPT VOOR DIFFERENTIEVERGELIJKING
 # Stap 1, definieer beginaantal konijnen en parameters
 N <- 24    # aantal konijnen
@@ -564,10 +561,9 @@ N[20] # Aantal na 19 jaar (N[1] is jaar 0!)
 plot(N,type="o",xlab="Tijd (jaren)", ylab="Aantal konijnen")
 ```
 
-We kunnen een vergelijkbaar script gebruiken om de ODE (differen*tiaal*vergelijking) van konijnengroei door te rekenen. Let op: ODEs hebben in werkelijkheid geen "tijdstappen" (tijd is een continue variabele), maar een computer werkt eigenlijk altijd in stappen. We moeten dus in ieder geval zorgen dat we kleine stapjes nemen. Neem de onderstaande code over en zorg dat je de regels zo goed mogelijk begrijpt.
+We kunnen een vergelijkbaar script gebruiken om de ODE (differen*tiaal*vergelijking) van konijnengroei door te rekenen. Let op: ODEs hebben in werkelijkheid geen "tijdstappen" (tijd is een continue variabele), maar een computer werkt eigenlijk altijd in stappen. We moeten dus in ieder geval zorgen dat we kleine stapjes nemen. Voer de onderstaande code uit en zorg dat je de regels zo goed mogelijk begrijpt.
 
-```{r}
-#| eval: false 
+```{webr}
 # SIMPEL SCRIPT VOOR DIFFERENTIAALVERGELIJKING
 # Stap 1, definieer beginaantal konijnen en parameters
 N <- 24 
@@ -588,7 +584,8 @@ for (t in 1:length(tijdstapjes)-1){
 
 # Stap 3: bekijk resultaten
 tijdserie[20,] # Aantal na 0.19 jaar
-plot(tijdserie$t, tijdserie$konijnen, type="l",xlab="Tijd (jaren)", ylab="Aantal konijnen")
+plot(tijdserie$t, tijdserie$konijnen, type="l",
+     xlab="Tijd (jaren)", ylab="Aantal konijnen")
 ```
 
 Het bovenstaande script is iets anders geschreven dan het eerste script. Simpele scripts kunnen vaak op heel veel manieren geschreven worden. Zo genereert de bovenstaande code niet een tijdserie-vector (zoals het vorige voorbeeld), maar een tijdserie-dataframe. Het voordeel hiervan is dat we ook een tweede kolom kunnen bijhouden: de hoeveelheid tijd die is verstreken.

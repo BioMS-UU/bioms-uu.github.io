@@ -2,7 +2,13 @@
 
 Hieronder staat de studieplanner voor de cursus. Probeer zo goed mogelijk bij te blijven! De planning kun je [hier](Appendices/studieplanning_2027.xlsx) ook als Excel-bestand downloaden, of inlezen als een data frame in R! ;)
 
-Rechtsboven en onderaan ieder hoofdstuk kun je het hoofdstuk afvinken; dat zie je hier vanzelf terug. Heb je een hoofdstuk opnieuw bekeken voor de toets? Vink het dan ook als **herkauwd** af (🐮). Toch fijn om te zien hoe ver je al bent :)
+Per hoofdstuk zijn er drie vinkjes^[Niemand ziet deze voortgang behalve jijzelf: je vinkjes worden alleen bewaard in de browser waarin je ze zet. Ze gaan dus niet mee van je laptop naar je telefoon, of naar een andere browser. Wis je je browsergegevens, dan ben je ze kwijt.]:
+
+-   **Gelezen** (📖): dit vink je zelf af als je het hoofdstuk hebt gelezen (rechtsboven in het hoofdstuk), of direct in de onderstaande tabel.
+-   **Gemaakt** (✏️): wordt afgevinkt als je alle opgaven in het hoofdstuk hebt afgevinkt.
+-   **Herkauwd** (🐮): vink je zelf af als je een hoofdstuk opnieuw hebt bekeken voor de toets. Daarna ben je waarschijnlijk wel moo.
+
+Toch fijn om te zien hoe ver je al bent :)
 
 ::: {.screen-only}
 ```{r}
@@ -47,11 +53,24 @@ weken <- vapply(unique(planning$Week), function(w) {
          paste(rij[i], collapse = "\n"), "</tbody>")
 }, "")
 
+# Welke opgaven horen bij welk hoofdstuk? Nodig voor de kolom "Gemaakt".
+# Zoekt in alle hoofdstukken uit _quarto.yml naar {#exr-...}, behalve .voorbeeld.
+qmd <- unique(regmatches(yml <- readLines("_quarto.yml", encoding = "UTF-8", warn = FALSE),
+                         regexpr("(?<=^        - )[[:alnum:]_]+/[[:alnum:]_]+(?=\\.qmd)", yml, perl = TRUE)))
+opgaven <- vapply(qmd, function(f) {
+  tekst <- paste(readLines(paste0(f, ".qmd"), encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  tekst <- gsub("(?s)<!--.*?-->", "", tekst, perl = TRUE)
+  div <- regmatches(tekst, gregexpr("(?m)^\\s*:{3,}\\s*\\{[^}\n]*#exr-[^}\n]*\\}", tekst, perl = TRUE))[[1]]
+  id <- sub(".*#(exr-[^ .}]+).*", "\\1", div[!grepl("\\.voorbeeld", div)])
+  sprintf('"%s.html":[%s]', f, paste0('"', id, '"', recycle0 = TRUE, collapse = ","))
+}, "")
+
 cat("```{=html}\n",
     '<div class="planning-scroll"><table id="planning-tabel" data-quarto-disable-processing="true">',
     "<thead><tr><th>Datum</th><th>Tijd</th><th>Groep</th><th>Activiteit</th><th>Inhoud</th></tr></thead>\n",
     paste(weken, collapse = "\n"),
-    "</table></div>\n```\n", sep = "")
+    '</table></div>\n<script type="application/json" id="planning-opgaven">{',
+    paste(opgaven, collapse = ","), "}</script>\n```\n", sep = "")
 ```
 :::
 

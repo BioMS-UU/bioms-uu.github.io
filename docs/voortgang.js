@@ -1,18 +1,23 @@
 // Voortgang bijhouden: hoofdstukken afvinken.
 //
-// Er zijn twee vinkjes per genummerd hoofdstuk: "af", en daarna "herkauwd"
-// (opnieuw bekeken voor de toets). Ze staan op de pagina van het hoofdstuk
-// (naast de titel en onderaan) en in de studieplanner.
+// Per genummerd hoofdstuk zijn er drie vinkjes (ongenummerde hebben er geen):
+//   - Gelezen: zelf aan te vinken, op de pagina van het hoofdstuk (naast de
+//     titel en onderaan) en in de studieplanner;
+//   - Gemaakt: komt vanzelf als alle opgaven van het hoofdstuk zijn afgevinkt.
+//     Elke opgave heeft daarvoor een eigen rondje; in de planner kan dit niet;
+//   - Herkauwd: opnieuw bekeken voor de toets. Alleen in de studieplanner.
 //
-// De studieplanner (planning.qmd, <table id="planning-tabel">) krijgt kolommen
-// "Af" en "🐮" (herkauwd). Die worden gevuld op basis van de tekst in Inhoud:
-//   - H12: een vakje in beide kolommen, bij het eerste hoorcollege over H12;
-//   - H10 t/m H18: hoeveel er af en herkauwd zijn;
-//   - [Rstudio installeren]: een losse taak, alleen in "Af", telt niet mee in de
-//     tellers. Staat er direct "(H1)" achter, dan linkt de taak naar H1;
-//   - Basiswiskunde: staat altijd op af (ook de kleur van de regel), telt niet mee;
-// Een regel kleurt mee als alle hoofdstukken die erin staan af zijn (behalve
-// toetsen en deadlines).
+// De studieplanner (planning.qmd, <table id="planning-tabel">) krijgt hiervoor
+// drie kolommen, gevuld op basis van de tekst in Inhoud:
+//   - H12: de vakjes staan bij het eerste hoorcollege over H12;
+//   - H10 t/m H18: hoeveel er gelezen, gemaakt en herkauwd zijn;
+//   - [Rstudio installeren]: een losse taak, alleen in de eerste kolom, telt niet
+//     mee in de tellers. Staat er direct "(H1)" achter, dan linkt de taak naar H1;
+//   - Basiswiskunde: staat altijd op gelezen, telt niet mee.
+// Welke opgaven bij een hoofdstuk horen staat in #planning-opgaven (planning.qmd).
+// Een regel kleurt mee als hij klaar is: een hoorcollege als de hoofdstukken
+// gelezen zijn, een werkcollege als de opgaven gemaakt zijn, zelfstudie als
+// allebei klaar is. Toetsen en deadlines kleuren niet.
 //
 // Welk nummer bij welke pagina hoort komt uit de zijbalk, dus bij hernummeren
 // hoeft hier niets te veranderen. Alles staat in localStorage: alleen in de
@@ -23,14 +28,15 @@
   var KEY = "bms-voortgang";
   var kanOpslaan = true;
 
-  // h: hoofdstukken die af zijn (op bestandsnaam) en taken ("taak:naam"),
+  // h: hoofdstukken die gelezen zijn (op bestandsnaam) en taken ("taak:naam"),
   // t: hoofdstukken die herkauwd zijn (tweede keer),
+  // o: opgaven die gedaan zijn (op id, "exr-..."),
   // groep: gekozen werkgroep ("" = nog niet gekozen)
   function lees() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* leeg of geblokkeerd */ }
     s = s && typeof s === "object" ? s : {};
-    return { h: s.h || {}, t: s.t || {}, groep: s.groep || "" };
+    return { h: s.h || {}, t: s.t || {}, o: s.o || {}, groep: s.groep || "" };
   }
   var staat = lees();
 
@@ -86,25 +92,25 @@
   }
 
   // -- knoppen naast de titel en onderaan een hoofdstuk ----------------------
+  // Nummer van het hoofdstuk op deze pagina, of null (basiswiskunde, oefenvragen, ...)
+  function hoofdstukNummer() {
+    var num = document.querySelector("main#quarto-document-content h1.title .chapter-number");
+    var t = num ? num.textContent.trim() : "";
+    return /^\d+$/.test(t) ? t : null;
+  }
   function hoofdstukKnoppen() {
     var main = document.querySelector("main#quarto-document-content");
-    var titel = main && main.querySelector("h1.title");
-    if (!titel) return null;
+    var nummer = hoofdstukNummer();
+    if (!nummer) return null;
+    var titel = main.querySelector("h1.title");
     var hier = pad(location.href);
-    var num = titel.querySelector(".chapter-number");
-    if (!num || !/^\d+$/.test(num.textContent.trim())) return null;
-    var naam = "H" + num.textContent.trim();
+    var naam = "H" + nummer;
 
     var vak = el("div", "voortgang-hoofdstuk");
     var knoppen = [el("button", "voortgang-knop voortgang-knop-titel"), el("button", "voortgang-knop")];
     var link = el("a", "", "Naar de studieplanner");
     var planning = document.querySelector('#quarto-sidebar a[href$="planning.html"]');
-    var herkauw = el("button", "voortgang-knop");
-    herkauw.type = "button";
-    herkauw.title = "Vink dit pas aan als je het hoofdstuk opnieuw hebt bekeken voor de toets";
-    herkauw.addEventListener("click", function () { wissel(hier, "t"); });
     vak.appendChild(knoppen[1]);
-    vak.appendChild(herkauw);
     if (planning) { link.href = planning.href; vak.appendChild(link); }
 
     var noten = main.querySelector(":scope > .footnotes-end-of-document, :scope > #quarto-appendix");
@@ -125,12 +131,9 @@
     titel.insertAdjacentElement("afterend", rechts);
 
     function teken() {
-      var af = klaar(hier), herkauwd = !!staat.t[hier];
-      herkauw.hidden = !af;
-      herkauw.textContent = herkauwd ? "✓ " + naam + " herkauwd" : naam + " herkauwd?";
-      herkauw.setAttribute("aria-pressed", herkauwd);
+      var af = klaar(hier);
       knoppen.forEach(function (knop) {
-        knop.textContent = af ? "✓ " + naam + " afgerond" : naam + " afvinken";
+        knop.textContent = af ? "✓ " + naam + " gelezen" : naam + " gelezen?";
         knop.setAttribute("aria-pressed", af);
       });
     }
@@ -141,25 +144,105 @@
     return teken;
   }
 
+  // -- opgaven ----------------------------------------------------------------
+  // Elke opgave ({#exr-...}) krijgt een rondje om af te vinken. Onderaan de
+  // pagina staat welke nog open zijn, en naast de titel hoeveel er af zijn. Zo
+  // mis je de opgaven niet die tussen de tekst staan. Een opgave met de klasse
+  // .voorbeeld telt niet mee.
+  function opgaven() {
+    var main = document.querySelector("main#quarto-document-content");
+    if (!main || !hoofdstukNummer()) return null;
+    var lijst = [];
+    main.querySelectorAll(".theorem.exercise[id^='exr-']:not(.voorbeeld)").forEach(function (div) {
+      var titel = div.querySelector(".theorem-title");
+      var naam = titel ? titel.textContent.replace(/\s+/g, " ").trim() : "Opgave";
+      var nr = naam.match(/[\dA-Z]+(?:\.\d+)*(?= |$)/g);
+      var knop = el("button", "voortgang-vink voortgang-opgave");
+      knop.type = "button";
+      knop.addEventListener("click", function () { wissel(div.id, "o"); });
+      div.appendChild(knop);  // rechtsonder, dus na het maken van de opgave
+      lijst.push({ id: div.id, naam: naam, nr: nr ? nr.filter(function (x) { return /\d/.test(x); })[0] || naam : naam, knop: knop });
+    });
+    if (!lijst.length) return null;
+
+    var stand = el("div", "voortgang-opgaven");
+    stand.setAttribute("aria-live", "polite");
+    var vak = main.querySelector(":scope > .voortgang-hoofdstuk");
+    main.insertBefore(stand, vak || main.querySelector(":scope > .footnotes-end-of-document, :scope > #quarto-appendix"));
+    var rechts = main.querySelector(".voortgang-rechts");
+    var kort = el("a", "voortgang-kort");
+    if (rechts) rechts.insertBefore(kort, rechts.firstChild);
+
+    return function () {
+      var open = lijst.filter(function (o) { return !staat.o[o.id]; });
+      lijst.forEach(function (o) {
+        var af = !!staat.o[o.id];
+        o.knop.textContent = af ? "✓" : "";
+        o.knop.classList.toggle("af", af);
+        o.knop.setAttribute("aria-pressed", af);
+        o.knop.setAttribute("aria-label", o.naam + ": gemaakt");
+        o.knop.title = af ? "Gemaakt" : "Nog niet gemaakt (klik om af te vinken)";
+      });
+      var n = lijst.length - open.length;
+      stand.textContent = "";
+      stand.classList.toggle("af", !open.length);
+      if (!open.length) {
+        stand.textContent = lijst.length === 1 ? "✓ De opgave is gemaakt" : "✓ Alle " + lijst.length + " opgaven gemaakt";
+      } else {
+        stand.appendChild(el("strong", "", n + " van " + lijst.length + (lijst.length === 1 ? " opgave" : " opgaven") + " gemaakt."));
+        stand.appendChild(document.createTextNode(" Nog te doen: "));
+        open.forEach(function (o, i) {
+          var a = el("a", "", o.nr);
+          a.href = "#" + o.id;
+          a.title = o.naam;
+          if (i) stand.appendChild(document.createTextNode(", "));
+          stand.appendChild(a);
+        });
+      }
+      kort.textContent = (open.length ? "" : "✓ ") + n + "/" + lijst.length + (lijst.length === 1 ? " opgave" : " opgaven");
+      kort.href = "#" + (open.length ? open[0].id : lijst[0].id);
+      kort.title = open.length ? "Naar de eerste opgave die nog open is" : "Alle opgaven gemaakt";
+      kort.classList.toggle("af", !open.length);
+    };
+  }
+
   // -- studieplanner ---------------------------------------------------------
   function planningTabel() {
     var tabel = document.getElementById("planning-tabel");
     if (!tabel) return null;
     var hfst = hoofdstukken(), wiskUrl = wiskundeUrl();
 
-    [["Af", "Af: gelezen en opgaven gemaakt"], ["🐮", "Herkauwd: opnieuw bekeken voor de toets"]].forEach(function (k) {
+    // { "Modellen/zwermen.html": ["exr-...", ...] }
+    var opgavenVan = {};
+    try { opgavenVan = JSON.parse(document.getElementById("planning-opgaven").textContent); } catch (e) { /* geen lijst */ }
+    function openOpgaven(p) { return (opgavenVan[p] || []).filter(function (id) { return !staat.o[id]; }); }
+    function heeftOpgaven(p) { return (opgavenVan[p] || []).length > 0; }
+    function gemaakt(p) { return !openOpgaven(p).length; }  // ook waar als er geen opgaven zijn
+    function gelukt(p, veld) { return veld === "o" ? gemaakt(p) : !!staat[veld][p]; }
+
+    // De drie vinkjes, met hun icoontje en uitleg
+    var KOLOMMEN = {
+      h: { icoon: "📖", uitleg: "Gelezen: vink je zelf af" },
+      o: { icoon: "✏️", uitleg: "Gemaakt: komt vanzelf als je alle opgaven in het hoofdstuk hebt afgevinkt" },
+      t: { icoon: "🐮", uitleg: "Herkauwd: opnieuw bekeken voor de toets" }
+    };
+    // Zet een uitleg bij iets; verschijnt direct bij aanwijzen of aantikken (css)
+    function metUitleg(node, uitleg) {
+      node.classList.add("voortgang-kop");
+      node.dataset.uitleg = uitleg;
+      node.tabIndex = 0;
+      node.setAttribute("aria-label", uitleg);
+      return node;
+    }
+    Object.keys(KOLOMMEN).forEach(function (veld) {
       var th = el("th", "voortgang-kolom");
-      var kop = el("span", "voortgang-kop", k[0]);
-      kop.dataset.uitleg = k[1];  // verschijnt direct bij aanwijzen of aantikken (css)
-      kop.tabIndex = 0;
-      kop.setAttribute("aria-label", k[1]);
-      if (k[0] === "🐮") kop.classList.add("voortgang-koe");
-      th.appendChild(kop);
+      th.appendChild(metUitleg(el("span", "voortgang-icoontje", KOLOMMEN[veld].icoon), KOLOMMEN[veld].uitleg));
       tabel.querySelector("thead tr").appendChild(th);
     });
 
     // Maakt links van de hoofdstuknummers, en geeft terug wat er in de cel staat
-    function lijst(cel) {
+    // (bij een werkcollege direct naar het kopje "Opgaven" van dat hoofdstuk)
+    function lijst(cel, werkcollege) {
       var tekst = cel.textContent, uit = [], vorige = 0, m;
       var re = /\[([^\]]+)\](?: \(H(\d+)\))?|H(\d+)(?: t\/m H(\d+))?|Basiswiskunde/g;
       cel.textContent = "";
@@ -180,8 +263,9 @@
           for (var i = +m[3]; i <= +m[4]; i++) if (hfst[i]) paden.push(hfst[i].pad);
           if (paden.length) uit.push({ soort: "reeks", naam: m[0], titel: m[0], paden: paden });
         } else if (m[3]) {
-          link(m[0], hfst[m[3]]);
-          if (hfst[m[3]]) uit.push({ soort: "hoofdstuk", naam: m[0], titel: m[0] + " " + hfst[m[3]].titel, paden: [hfst[m[3]].pad] });
+          var h = hfst[m[3]];
+          link(m[0], h && werkcollege ? { url: h.url + "#opgaven", titel: h.titel + ": opgaven" } : h);
+          if (hfst[m[3]]) uit.push({ soort: "hoofdstuk", naam: m[0], titel: m[0] + " " + hfst[m[3]].titel, paden: [hfst[m[3]].pad], url: hfst[m[3]].url });
         } else {
           link(m[0], wiskUrl && { url: wiskUrl });
           uit.push({ soort: "wiskunde", naam: m[0], titel: m[0], paden: [] });
@@ -191,12 +275,13 @@
       return uit;
     }
 
-    // Een vakje in de kolom "h" (af) of "t" (herkauwd)
+    // Een vakje in de kolom "h" (gelezen), "o" (gemaakt) of "t" (herkauwd)
     function vakje(item, veld) {
       var regel = el("span", "voortgang-regel");
       if (veld === "h" && item.soort === "hoofdstuk") regel.appendChild(el("span", "voortgang-naam", item.naam));
-      var los = item.soort === "hoofdstuk" || (item.soort === "taak" && veld === "h");
-      var v = { regel: regel, item: item, veld: veld, los: los, node: el(los ? "button" : "span", los ? "voortgang-vink" : "voortgang-stand") };
+      var los = veld !== "o" && (item.soort === "hoofdstuk" || (item.soort === "taak" && veld === "h"));
+      var url = item.url;
+      var v = { regel: regel, item: item, veld: veld, los: los, node: el(los ? "button" : veld === "o" && url ? "a" : "span", los ? "voortgang-vink" : "voortgang-stand") };
       if (los) {
         v.node.type = "button";
         v.node.addEventListener("click", function () { wissel(item.paden[0], veld); });
@@ -211,22 +296,24 @@
 
     var weken = [], vakjes = [], gezien = {}, alles = [];
     // Hoofdstukken met een eigen hoorcollege krijgen hun vakjes op die regel
-    function isHC(tr) { return tr.cells[3].textContent.trim() === "Hoorcollege"; }
+    function activiteit(tr) { return tr.cells[3].textContent.trim(); }
+    function isHC(tr) { return activiteit(tr) === "Hoorcollege"; }
     var inHC = {};
     tabel.querySelectorAll("tr[data-id]").forEach(function (tr) {
       if (isHC(tr)) (tr.querySelector(".planning-inhoud").textContent.match(/H\d+/g) || []).forEach(function (h) { inHC[h] = true; });
     });
     tabel.querySelectorAll("tbody").forEach(function (tb) {
       var kop = tb.querySelector(".planning-week th");
-      kop.colSpan += 2;
+      kop.colSpan += 3;
       var week = { tb: tb, teller: el("span", "voortgang-teller"), rijen: [], stof: [] };
       kop.appendChild(week.teller);
       tb.querySelectorAll("tr[data-id]").forEach(function (tr) {
         var groep = tr.dataset.groep, belangrijk = tr.classList.contains("planning-belangrijk");
-        var items = lijst(tr.querySelector(".planning-inhoud"));
-        var cellen = { h: el("td", "voortgang-kolom"), t: el("td", "voortgang-kolom") };
-        cellen.h.dataset.kop = "Af";
-        cellen.t.dataset.kop = "🐮";
+        var items = lijst(tr.querySelector(".planning-inhoud"), activiteit(tr) === "Werkcollege");
+        var cellen = { h: el("td", "voortgang-kolom"), o: el("td", "voortgang-kolom"), t: el("td", "voortgang-kolom") };
+        cellen.h.dataset.kop = KOLOMMEN.h.icoon;
+        cellen.o.dataset.kop = KOLOMMEN.o.icoon;
+        cellen.t.dataset.kop = KOLOMMEN.t.icoon;
         items.forEach(function (item) {
           // Reeksen zijn herhaling voor de toets, en tellen niet als stof van die week
           if (item.soort === "hoofdstuk") [week.stof, alles].forEach(function (s) {
@@ -237,17 +324,18 @@
           if (!belangrijk && (gezien[item.naam + "|"] || gezien[item.naam + "|" + groep])) return;
           if (item.soort === "hoofdstuk" && inHC[item.naam] && !isHC(tr)) return;
           gezien[item.naam + "|" + groep] = true;
-          ["h", "t"].forEach(function (veld) {
-            if (veld === "t" && (item.soort === "taak" || item.soort === "wiskunde")) return;
+          ["h", "o", "t"].forEach(function (veld) {
+            if (veld !== "h" && (item.soort === "taak" || item.soort === "wiskunde")) return;
             var v = vakje(item, veld);
             cellen[veld].appendChild(v.regel);
             vakjes.push(v);
           });
         });
         tr.appendChild(cellen.h);
+        tr.appendChild(cellen.o);
         tr.appendChild(cellen.t);
         week.rijen.push({
-          tr: tr, groep: groep, belangrijk: belangrijk, items: items
+          tr: tr, groep: groep, belangrijk: belangrijk, items: items, soort: activiteit(tr)
         });
       });
       weken.push(week);
@@ -284,7 +372,7 @@
     });
     wis.addEventListener("click", function () {
       if (!window.confirm("Weet je zeker dat je al je vinkjes wilt wissen?")) return;
-      staat = { h: {}, t: {}, groep: lees().groep };
+      staat = { h: {}, t: {}, o: {}, groep: lees().groep };
       bewaar();
       teken();
     });
@@ -293,41 +381,70 @@
       var groep = groepen.indexOf(staat.groep) === -1 ? groepen[0] : staat.groep;  // standaard de eerste groep
       select.value = groep;
       vakjes.forEach(function (v) {
-        var n = v.item.paden.filter(function (p) { return !!staat[v.veld][p]; }).length, m = v.item.paden.length;
+        var p = v.item.paden[0];
         if (v.los) {
-          var af = n === 1, dicht = v.veld === "t" && !klaar(v.item.paden[0]);
+          var af = !!staat[v.veld][p], dicht = v.veld === "t" && !klaar(p);
           v.node.textContent = af ? "✓" : "";
           v.node.classList.toggle("af", af);
           v.node.disabled = dicht;
           v.node.setAttribute("aria-pressed", af);
-          v.node.setAttribute("aria-label", v.item.titel + (v.veld === "h" ? ": af" : ": herkauwd"));
-          v.node.title = dicht ? "Eerst het hoofdstuk zelf afvinken"
-            : v.veld === "h" ? (af ? "Af" : "Nog niet af")
+          v.node.setAttribute("aria-label", v.item.titel + (v.veld === "t" ? ": herkauwd" : v.item.soort === "taak" ? ": gedaan" : ": gelezen"));
+          v.node.title = dicht ? "Eerst het hoofdstuk lezen"
+            : v.item.soort === "taak" ? (af ? "Gedaan" : "Nog niet gedaan")
+            : v.veld === "h" ? (af ? "Gelezen" : "Nog niet gelezen")
             : (af ? "Herkauwd" : "Vink dit pas aan als je het hoofdstuk opnieuw hebt bekeken voor de toets");
+        } else if (v.item.soort === "hoofdstuk") {
+          var alle = (opgavenVan[p] || []).length, open = openOpgaven(p), klaarO = alle > 0 && !open.length;
+          v.node.className = klaarO ? "voortgang-vink af" : "voortgang-stand";
+          v.node.textContent = !alle ? "–" : klaarO ? "✓" : (alle - open.length) + "/" + alle;
+          v.node.title = !alle ? "Dit hoofdstuk heeft geen opgaven"
+            : klaarO ? "Alle opgaven gemaakt"
+            : (alle - open.length) + " van " + alle + " opgaven gemaakt. Klik om verder te gaan; het vinkje komt vanzelf.";
+          if (alle) v.node.href = v.item.url + (open.length ? "#" + open[0] : "");
         } else if (v.item.soort === "reeks") {
-          v.node.textContent = n + "/" + m;
-          v.node.classList.toggle("af", n === m);
+          var tel = v.veld === "o" ? v.item.paden.filter(heeftOpgaven) : v.item.paden;
+          var n = tel.filter(function (q) { return gelukt(q, v.veld); }).length;
+          v.node.textContent = n + "/" + tel.length;
+          v.node.classList.toggle("af", n === tel.length);
         }
       });
+      function stand(paden, veld) {
+        var tel = veld === "o" ? paden.filter(heeftOpgaven) : paden;
+        return tel.filter(function (p) { return gelukt(p, veld); }).length + "/" + tel.length;
+      }
+      // 📖 2/5  ✏️ 1/4  🐮 0/5
+      function tellers(node, paden) {
+        var woord = { h: "hoofdstukken gelezen", o: "hoofdstukken met alle opgaven gemaakt", t: "hoofdstukken herkauwd" };
+        Object.keys(KOLOMMEN).forEach(function (veld, i) {
+          var deel = node.children[i] || node.appendChild(el("span", "voortgang-deel"));
+          var n = stand(paden, veld);
+          deel.textContent = KOLOMMEN[veld].icoon + " " + n;
+          metUitleg(deel, n.replace("/", " van ") + " " + woord[veld]);
+        });
+      }
       weken.forEach(function (w) {
         w.rijen.forEach(function (r) {
           r.tr.hidden = !!(groep && r.groep && r.groep !== groep);
-          r.tr.classList.toggle("af", !r.belangrijk && r.items.length > 0 &&
-            r.items.every(function (i) { return i.paden.every(klaar); }));
+          r.tr.classList.toggle("af", !r.belangrijk && r.items.length > 0 && r.items.every(function (i) {
+            return i.paden.every(function (p) {
+              if (i.soort === "taak") return klaar(p);
+              // Zonder opgaven valt er niets te maken: dan telt gelezen
+              if (r.soort === "Hoorcollege" || !heeftOpgaven(p)) return klaar(p);
+              return gemaakt(p) && (r.soort === "Werkcollege" || klaar(p));
+            });
+          }));
         });
-        var n = w.stof.filter(klaar).length, m = w.stof.length;
-        w.teller.textContent = !m ? "" : (n === m ? "✓ " : "") + n + "/" + m + (m === 1 ? " hoofdstuk" : " hoofdstukken");
-        w.tb.classList.toggle("af", m > 0 && n === m);
+        var helemaal = w.stof.length > 0 && w.stof.every(function (p) { return klaar(p) && gemaakt(p); });
+        if (w.stof.length) tellers(w.teller, w.stof);
+        w.tb.classList.toggle("af", helemaal);
       });
-      totaal.textContent = kanOpslaan
-        ? alles.filter(klaar).length + " van " + alles.length + " hoofdstukken af, " +
-          alles.filter(function (p) { return !!staat.t[p]; }).length + " herkauwd"
-        : "Je browser slaat je voortgang niet op (privévenster?)";
+      if (kanOpslaan) tellers(totaal, alles);
+      else totaal.textContent = "Je browser slaat je voortgang niet op (privévenster?)";
     }
     return teken;
   }
 
-  var tekenaars = [hoofdstukKnoppen(), planningTabel()].filter(Boolean);
+  var tekenaars = [hoofdstukKnoppen(), opgaven(), planningTabel()].filter(Boolean);
   function ververs() {
     staat = lees();
     tekenaars.forEach(function (f) { f(); });

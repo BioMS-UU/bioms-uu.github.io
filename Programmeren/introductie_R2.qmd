@@ -2,14 +2,11 @@
 
 # Programmeren in R {#sec-Rprogrammeren}
 
-::: {.callout-tip}
-## Interactieve voorbeelden
-Veel voorbeelden in dit hoofdstuk kun je direct op de website uitvoeren met **Run Code**. Verander gerust wat en kijk wat er gebeurt! Grijze codeblokken zonder knoppen kopieer je naar Rstudio, en de opgaven maak je altijd in Rstudio (zie ook @sec-introductieR).
-:::
+In @sec-introductieR heb je Rstudio geïnstalleerd, en je eerste berekeningen en grafiekjes gemaakt. In dit hoofdstuk leer je hoe je met R echt kan programmeren: gegevens opslaan, keuzes maken met condities, en berekeningen herhalen met loops.
 
 ## Typen variabelen {#sec-type-variabelen-R}
 
-We hebben in het eerste onderdeel al een beetje kennis gemaakt met variabelen, door letters bepaalde numerieke waarden te geven (`a <- 2`, `b <- 9.5`, *etc*). Maar je kan in variabelen niet alleen nummers opslaan, maar ook een heleboel andere type gegevens. De meest belangrijke variabelen zijn:
+We hebben in @sec-introductieR al een beetje kennis gemaakt met variabelen, door letters bepaalde numerieke waarden te geven (`a <- 2`, `b <- 9.5`, *etc*). Maar je kan in variabelen niet alleen nummers opslaan, maar ook een heleboel andere type gegevens. De meest belangrijke variabelen zijn:
 
 -   *Numeric* - `1`, `2`, `3`, maar ook `2.158196` zijn *numeric*
 
@@ -17,7 +14,7 @@ We hebben in het eerste onderdeel al een beetje kennis gemaakt met variabelen, d
 
 -   *Character* (of: string) - `"a"`, `"Hoi"`, `"ATGCTAT"`, of `"Dit is een zin"` 
 
-## Geen appels met peren vergelijken
+### Geen appels met peren vergelijken
 
 In R kun je berekeningen uitvoeren, maar je kan natuurlijk geen appels met peren vergelijken. Bekijk bijvoorbeeld de volgende code:
 
@@ -52,7 +49,7 @@ Je kunt woorden namelijk helemaal niet optellen. Wel zou je natuurlijk de totale
 Vaak is het handig om in een script te controleren of aan een bepaalde voorwaarde wordt voldaan. Hiervoor kun je `if`, `else`, en `else if` gebruiken. Ook kunnen we met `print()` een resultaat weergeven in de console^[In dit geval betekent printen dus niet iets met printers te maken, maar slaat het alleen op 'tekst weergeven op je scherm'.]. Als we deze dingen combineren, krijgen we:
 
 ```{webr}
-leeftijd_student <- sample(16:19,1) # genereer willekeurige leeftijd tussen 16 en 19
+leeftijd_student <- sample(16:19,1) # willekeurige leeftijd van 16 t/m 19
 print(leeftijd_student)
 if(leeftijd_student >= 18){
   print("Student is volwassen")
@@ -178,10 +175,9 @@ matrix(c(1, 2, 3, 4,5, 6, 7, 8, 9), nrow=3, byrow=T)
 
 Zoals je ziet zijn er geen comments geplaatst bij deze twee regels. Voer de bovenstaande code zelf uit, en kijk naar de verschillende uitkomsten van de eerste en de tweede regel. Je kan de matrix ook vullen met andere waarden:
 
-```{r}
-#| eval: false
+```{webr}
 kansen_matrix <- matrix(runif(9), nrow=3) # willekeurige getallen tussen 0 en 1
-percentage_matrix <- kansen_matrix*100   # de kansen matrix keer 100, dus percentages
+percentage_matrix <- kansen_matrix*100     # keer 100, dus percentages
 letter_matrix <- matrix(sample(letters,9), nrow=3) # willekeurige letters
 ```
 
@@ -189,12 +185,11 @@ letter_matrix <- matrix(sample(letters,9), nrow=3) # willekeurige letters
 
 De laatste (en voor biologen meest belangrijke) data structuur in R is de data frame. In een dataframe bevat elke kolom een ander gegeven (naam, leeftijd, haarkleur), en is elke rij een apart observatie. Een dergelijke structuur is heel handig om wetenschappelijke data te verzamelen. Ook deze kun je weer handmatig invoeren:
 
-```{r}
-#| eval: false
+```{webr}
+#| autorun: true
 biologen <- data.frame(naam=c("Lina","Yassin","Bram"),
                        leeftijd=c(19,18,80), 
                        haarkleur=c("Blauw","Groen", "Paars"))
-
 ```
 
 ::: {.content-visible when-format="html"}
@@ -267,18 +262,17 @@ biologen[1,2] # eerste rij, tweede kolom (leeftijd: 19)
 
 Omdat in data frames de kolommen namen hebben, kun je ook deze gebruiken om specifieke datapunten te selecteren:
 
-```{r}
-#| eval: false
-biologen[1,"leeftijd"] #identiek aan biologen[1,2], maar het is wat duidelijker wat je selecteert
+```{webr}
+# identiek aan biologen[1,2], maar het is wat duidelijker wat je selecteert
+biologen[1,"leeftijd"]
 ```
 
 Je kunt met dataframes ook met het dollar-teken een gehele kolom opvragen, een kolom bewerken, of een kolom toevoegen:
 
-```{r}
-#| eval: false
+```{webr}
 biologen$leeftijd
-biologen$leeftijd <- biologen$leeftijd + 1  # De leeftijd van alle biologen wordt met 1 verhoogd
-biologen$rol <- c("student","assistent","docent") # Een nieuwe kolom genaamd 'rol'
+biologen$leeftijd <- biologen$leeftijd + 1  # Alle biologen worden 1 jaar ouder
+biologen$rol <- c("student","assistent","docent") # Een nieuwe kolom: 'rol'
 ```
 
 ::: {.content-visible when-format="html"}
@@ -296,12 +290,12 @@ datatable(biologen, options = list(searching=F, pageLength = 3,lengthChange = FA
 ```
 :::
 
-## Selecteren uit een dataframe
+### Selecteren uit een dataframe
 
 Je kunt ook bovengenoemde *conditionals* (groter dan, gelijk aan, *etc.*) gebruiken op vectoren. Dit geeft dan een vector van dezelfde lengte, met voor elke positie of aan de conditie voldaan wordt. Als we bijvoorbeeld de zelf-gemaakte biologen-dataframe nog eens bekijken, dan kunnen we een vector maken die voor de leeftijd-kolom zegt wie er jonger is dan 20:
 
-```{r}
-#| eval: false
+```{webr}
+#| autorun: true
 biologen <- data.frame(naam=c("Lina","Yassin","Bram"),
                        leeftijd=c(19,18,80), 
                        haarkleur=c("Blauw","Groen", "Paars")) 
@@ -311,8 +305,7 @@ jong <- biologen$leeftijd < 20 # geeft TRUE TRUE FALSE
 
 Met deze vector kunnen we dan een selectie maken uit een dataframe. Weet je nog dat we hierboven zeiden dat je uit dataframe kan selecteren door `[rijen,kolommen]` aan te geven? Met onze nieuwe `jong`-vector, kunnen we dus de juiste rijen pakken:
 
-```{r}
-#| eval: false
+```{webr}
 biologen[jong,] # alleen biologen jonger dan 20
 ```
 
@@ -505,7 +498,8 @@ for(i in 1:100){
   } 
   p[i+1] <- p[i]*d
 }
-plot(p, type='l', lwd=2, col="purple", xlab="Tijd (uren)", ylab="Paracetamol in bloed")
+plot(p, type='l', lwd=2, col="purple",
+     xlab="Tijd (uren)", ylab="Paracetamol in bloed")
 legend(70, max(p), legend=c("Paracetamol"), col=c("purple"),lty=1,lwd=2)
 ```
 
@@ -528,7 +522,7 @@ legend(70, max(p), legend=c("Paracetamol"), col=c("purple"),lty=1,lwd=2)
 
 Er zijn binnen R nog veel meer manieren om data te plotten, zoals bijvoorbeeld de `boxplot` die je bij het onderdeel statistiek zeker nog tegen zal komen. Daarnaast zijn er in R veel packages beschikbaar die kunnen helpen bij het maken van mooie grafieken, zoals [ggplot](https://ggplot2.tidyverse.org/), maar daar gaan we in deze cursus niet dieper op in.
 
-## Opgaven 
+## Opgaven
 
 :::{.Rexr #exr-packages}
 
