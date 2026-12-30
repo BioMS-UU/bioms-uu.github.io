@@ -849,26 +849,25 @@ window.Quarto = {
 <p><a href="../Programmeren/introductie_R2.html#exr-packages" class="quarto-xref">Oefening&nbsp;<span>2.1</span></a></p>
 <p><strong>a.</strong></p>
 <p>Het resultaat is:</p>
-<pre><code>Error in rtree(10) : could not find function "rtree" </code></pre>
-<p>De functie rtree bestaat dus helemaal niet in R!</p>
+<pre><code>Error in display.brewer.all() : 
+  could not find function "display.brewer.all"</code></pre>
+<p>De functie <code>display.brewer.all</code> bestaat dus nog helemaal niet in R!</p>
 <p><strong>b.</strong></p>
-<p>Dit print iets in de console:</p>
-<pre><code>Phylogenetic tree with 10 tips and 9 internal nodes.
-
-Tip labels:
-  t2, t3, t6, t9, t4, t7, ...
-
-Rooted; includes branch lengths.</code></pre>
-<p>Kennelijk doet dit package iets met fylogenetische bomen.</p>
+<p>Nu krijg je een overzicht van allerlei kleurenpaletten, met links de naam van elk palet. Krijg je nog steeds de foutmelding? Dan heb je het package waarschijnlijk wel geïnstalleerd, maar nog niet ingeladen met <code>library(RColorBrewer)</code>.</p>
 <p><strong>c.</strong></p>
-<p>De boom ziet er elke keer anders uit. De ‘r’ in de functie zal dus wel voor <em>random</em> (willekeurig) staan.</p>
-<p><strong>d.</strong></p>
-<p>Deze past het aantal soorten in de willekeurige boom aan.</p>
-<p><strong>e.</strong></p>
-<p>In de tekst van dit hoofdstuk heb je geleerd dat dit kan met <code>?rtree</code>, wat een venster opent in Rstudio met uitleg over je functie. Zo kan je bijvoorbeeld alle tip-levels veranderen:</p>
+<p>Bijvoorbeeld met het palet <code>"Set1"</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>labels <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">"Soort "</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">rtree</span>(<span class="dv">5</span>,<span class="at">tip.label=</span>labels))</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(RColorBrewer)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>kleuren <span class="ot">&lt;-</span> <span class="fu">brewer.pal</span>(<span class="dv">3</span>, <span class="st">"Set1"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="dv">100</span><span class="sc">*</span><span class="fl">0.5</span><span class="sc">^</span>x, <span class="at">from=</span><span class="dv">0</span>, <span class="at">to=</span><span class="dv">10</span>, <span class="at">col=</span>kleuren[<span class="dv">1</span>], <span class="at">lwd=</span><span class="dv">3</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="dv">100</span><span class="sc">*</span><span class="fl">0.7</span><span class="sc">^</span>x, <span class="at">col=</span>kleuren[<span class="dv">2</span>], <span class="at">lwd=</span><span class="dv">3</span>, <span class="at">add=</span><span class="cn">TRUE</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="dv">100</span><span class="sc">*</span><span class="fl">0.9</span><span class="sc">^</span>x, <span class="at">col=</span>kleuren[<span class="dv">3</span>], <span class="at">lwd=</span><span class="dv">3</span>, <span class="at">add=</span><span class="cn">TRUE</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>d.</strong></p>
+<p>In het ‘help’ tabblad van Rstudio (of met <code>?display.brewer.all</code> in de console) vind je de uitleg over de functie. Daar staat het argument <code>colorblindFriendly</code>, dat standaard op <code>FALSE</code> staat:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">display.brewer.all</span>(<span class="at">colorblindFriendly=</span><span class="cn">TRUE</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><a href="../Programmeren/introductie_R2.html#exr-penguins" class="quarto-xref">Oefening&nbsp;<span>2.2</span></a></p>
 <p><strong>a.</strong> Er zijn drie soorten penguins. Er zijn veel manieren om dit te zien. Ten eerste, als je <code>View(penguins)</code> gebruikt, kun je de verschillende soorten zelf tellen in de eerste kolom. Een andere manier is om de species-kolom uit de dataframe te pakken:</p>

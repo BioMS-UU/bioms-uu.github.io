@@ -4,13 +4,13 @@
 
 In @sec-meerdere hebben we een heel beroemd model uit de biologie geanalyseerd: het *Lotka-Volterra predator-prooi model*. Dit model gaat natuurlijk niet specifiek over konijnen en vossen, maar zou op allerlei systemen toegepast kunnen worden: bacteriofagen die bacteriën infecteren, protozoa die bacteriën eten, lieveheersbeestjes die bladluizen eten, vleermuizen die motjes eten, *etc.* Naast het predator-prooi model bestaat er ook het *Lotka-Volterra competitie model* (waar we in het volgende hoofdstuk naar gaan kijken). Zodoende is het Lotka-Volterra model uitgegroeid tot één van de meest veelzijdige modellen in de biologie, waarmee voorspellingen gedaan kunnen worden over welke soorten wel/niet kunnen samenleven. 
 
-We hebben gezien hoe met behulp van faseruimtes het relatief eenvoudig kan zijn om inzicht in een biologisch proces te vergaren. Maar de eenvoud van deze eerdere analyses is deels te verklaren door de eenvoud van het model dat we hebben gebruikt. Hoe meer interacties we willen begrijpen, hoe moeilijker het zal worden om met pen en papier te werk te gaan. Daarom gaan we leren om ODEs door te rekenen met het Rscript `grind.R`, waarmee je eenvoudig faseruimtes en grafiekjes van de dynamica van variabelen kan plotten. 
+We hebben gezien hoe met behulp van faseruimtes het relatief eenvoudig kan zijn om inzicht in een biologisch proces te vergaren. Maar de eenvoud van deze eerdere analyses is deels te verklaren door de eenvoud van het model dat we hebben gebruikt. Hoe meer interacties we willen begrijpen, hoe moeilijker het zal worden om met pen en papier te werk te gaan. Daarom gaan we leren om ODEs door te rekenen met het R-package `grindR`, waarmee je eenvoudig faseruimtes en grafiekjes van de dynamica van variabelen kan plotten. 
 
-![Een faseruimte (links) en oplossing (rechts) gegenereerd met het Rscript 'grind.R'. De zwarte lijnen links tonen trajectories (de dynamica vanaf specifieke initiële condities). De oplossing (rechts) geeft één trajectorie weer als functie van tijd, met de twee variabelen op de y-as. ](figuren/odes_grind.png){fig-align="center" width="90%"}
+![Een faseruimte (links) en oplossing (rechts) gegenereerd met het R-package 'grindR'. De zwarte lijnen links tonen trajectories (de dynamica vanaf specifieke initiële condities). De oplossing (rechts) geeft één trajectorie weer als functie van tijd, met de twee variabelen op de y-as. ](figuren/odes_grind.png){fig-align="center" width="90%"}
 
 ## Leerdoelen 
 
-Misschien is het je opgevallen dat dit hoofdstuk geen nummer heeft. Dit hoofdstuk is inhoudelijk namelijk wat korter, en is vooral bedoeld om kennis te maken met het R-script `grind.R`. De overige leerdoelen zijn:
+Misschien is het je opgevallen dat dit hoofdstuk geen nummer heeft. Dit hoofdstuk is inhoudelijk namelijk wat korter, en is vooral bedoeld om kennis te maken met het R-package `grindR`. De overige leerdoelen zijn:
 
   * Begrijpen hoe een simpel model (zoals het Lotka-Volterra model) kan worden uitgebreid door extra details toe te voegen (bijvoorbeeld een predator die verzadigd raakt).
   * Een Hill-functie herkennen, en de kenmerken kunnen benoemen (initiële helling, half-waarde, maximum).
@@ -120,7 +120,7 @@ text(-0.6,0.5,"a/2",xpd=NA)
 <!--   d. Wat moet je doen als je toch wil dat de maximale genexpressie $a$ is, en niet 1?  -->
 <!-- /div -->
 
-Nu we kennis hebben gemaakt met Hill-functies (zie ook @tip-hillfuncties), gaan we terug naar het Lotka-Volterra model. Omdat het Lotka-Volterra model is uitgebreid met deze verzadigingsterm, moeten we opnieuw de nullclines uitrekenen en schetsen (ook die zijn veranderd!). Maar zoals je je wellicht kan voorstellen worden de nullclines iets ingewikkelder door deze non-lineaire term in onze vergelijkingen. Naar mate we onze modellen meer en meer uitbreiden, wordt het natuurlijk steeds lastiger om alles met de hand te doen. Daarom gaan we in dit hoofdstuk de faseruimte en het vectorveld laten tekenen door grind.R, een Rscript dat deze analyses een fluitje van een cent maakt!
+Nu we kennis hebben gemaakt met Hill-functies (zie ook @tip-hillfuncties), gaan we terug naar het Lotka-Volterra model. Omdat het Lotka-Volterra model is uitgebreid met deze verzadigingsterm, moeten we opnieuw de nullclines uitrekenen en schetsen (ook die zijn veranderd!). Maar zoals je je wellicht kan voorstellen worden de nullclines iets ingewikkelder door deze non-lineaire term in onze vergelijkingen. Naar mate we onze modellen meer en meer uitbreiden, wordt het natuurlijk steeds lastiger om alles met de hand te doen. Daarom gaan we in dit hoofdstuk de faseruimte en het vectorveld laten tekenen door `grindR`, een R-package dat deze analyses een fluitje van een cent maakt!
 
 ::: {.callout-tip #tip-hillfuncties collapse="false"}
 
@@ -155,42 +155,35 @@ curve(func,0,3,lwd=3.5,ylim=c(0,1.), xaxt="n", yaxt="n",
 
 ## Grind tutorial
 
-Grind (*GReat INtegrator Differential equations*) is een Rscript geschreven door Rob de Boer (<https://tbb.bio.uu.nl/rdb>), wat het heel makkelijk maakt om faseruimtes, vectorvelden, en oplossingen te berekenen en plotten. Ook kun je Grind gebruiken om modellen te fitten aan experimentele data, zodat je op basis van metingen in het veld parameters als $b$, $d$, $K$, en $h$ zou kunnen schatten. Dat laatste is heel relevant wanneer modellen gebruikt worden voor (bijvoorbeeld) belangrijke beleidsbeslissingen, maar in deze cursus gaan we het vooral gebruiken om gemakkelijk faseruimtes met nullclines te schetsen, en oplossingen te bestuderen. De volledige handleiding en introductie tot Grind vind je [hier](https://tbb.bio.uu.nl/rdb/grindR/basics.html).
+Grind (*GReat INtegrator Differential equations*) is geschreven door Rob de Boer (<https://tbb.bio.uu.nl/rdb>), en maakt het heel makkelijk om faseruimtes, vectorvelden, en oplossingen te berekenen en plotten. Ook kun je Grind gebruiken om modellen te fitten aan experimentele data, zodat je op basis van metingen in het veld parameters als $b$, $d$, $K$, en $h$ zou kunnen schatten. Dat laatste is heel relevant wanneer modellen gebruikt worden voor (bijvoorbeeld) belangrijke beleidsbeslissingen, maar in deze cursus gaan we het vooral gebruiken om gemakkelijk faseruimtes met nullclines te schetsen, en oplossingen te bestuderen. De volledige handleiding en introductie tot Grind vind je [hier](https://tbb.bio.uu.nl/rdb/grindR/basics.html).
 
-Voordat je Grind kan gebruiken, moet je eenmalig een paar "packages" in R installeren:
+Voordat je Grind kan gebruiken, moet je eenmalig het package `grindR` installeren. Dit package staat niet op de standaard-website van R (CRAN), dus vertellen we R met `repos` waar het te vinden is:
 
 ```{r}
 #| eval: false
-# Installeer de packages (hoeft maar 1 keer!)
-install.packages(c("FME", "deSolve","coda","rootSolve"))
+# Installeer grindR (hoeft maar 1 keer!)
+install.packages("grindR",
+                 repos = c("https://bramvandijk88.r-universe.dev",
+                           "https://cloud.r-project.org"))
 ```
 
-Nadat deze packages zijn geinstalleerd, moeten we het grind.R script inladen. Dit kan je vanaf de website doen:
+R installeert dan ook meteen de andere packages die Grind nodig heeft. Krijg je een vraag over *compilation*? Kies dan **no** (zie @exr-packages).
 
-```{r}
-#| echo: true
-#| eval: false
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
-```
-
-Of vanaf je eigen computer als je het script hebt gedownload:
+Daarna kun je Grind inladen. Dit moet je iedere keer doen als je Rstudio opnieuw hebt opgestart:
 
 ```{r}
 #| echo: true
-#| eval: false
-source("C:/Student/Modellen/grind.R")
+#| message: false
+library(grindR)
 ```
-
-Als het laden van het script goed is gegaan, krijg je een melding: 
 
 ```{r}
 #| echo: false
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
 colors[1] = "blue"
 colors[2] = "#FF7F50"
 ```
 
-Nu kunnen we grind.R gebruiken. De differentiaalvergelijkingen staan in een functie genaamd 'model'^[Op regel 2 zie dat dat deze 'model'-functie zit een beetje raar zit ingepakt in een `with` functie. Dit heeft een technische reden (en is zeker geen leerstof), maar helpt R begrijpen hoe de variabelen/parameters heten. De enige regels die je eigenlijk hoeft aan te passen zijn degene met de vergelijkingen (hier regel 3 en 4), en zorgen dat deze vergelijkingen in de goede volgorde worden teruggegeven (regel 5).]: 
+Nu kunnen we Grind gebruiken. De differentiaalvergelijkingen staan in een functie genaamd 'model'^[Op regel 2 zie dat dat deze 'model'-functie zit een beetje raar zit ingepakt in een `with` functie. Dit heeft een technische reden (en is zeker geen leerstof), maar helpt R begrijpen hoe de variabelen/parameters heten. De enige regels die je eigenlijk hoeft aan te passen zijn degene met de vergelijkingen (hier regel 3 en 4), en zorgen dat deze vergelijkingen in de goede volgorde worden teruggegeven (regel 5).]: 
 
 ```{r}
 #| code-fold: false
@@ -255,6 +248,25 @@ Ook deze functie kunnen we weer argumenten meegeven, bijvoorbeeld om de assen ie
 plane(xmax=1.5, ymax=1.5,vector = T) 
 ```
 
+Met `vector = T` tekent Grind de losse pijlen die je kent uit het vorige hoofdstuk: de horizontale pijl laat zien of $R$ toe- of afneemt, en de verticale pijl of $N$ toe- of afneemt. De lengte van deze pijlen zegt niets, want ze zijn allemaal even lang. 
+
+Met pen en papier konden we niet bepalen hoe schuin je dan precies door de faseruimte beweegt. Maar Grind rekent ook uit *hoe snel* $R$ en $N$ veranderen, en kan de twee losse pijlen dus wél samenvoegen tot één schuine pijl. Dit doe je met `vector = 2`. Met de andere argumenten kun je de pijlen naar smaak aanpassen:
+
+```{r}
+#| code-fold: false
+#| eval: true
+#| fig-width: 5
+#| fig-height: 5.6
+plane(xmax=1.5, ymax=1.5,
+      vector    = 2,    # 1 = losse pijlen, 2 = schuine pijl, 3 = haakjes
+      grid      = 15,   # aantal pijlen per as
+      vectorlen = 1,    # lengte van de pijlen
+      arrowsize = 0.3,  # grootte van de pijlpunt
+      legend    = F)
+```
+
+Dit zijn dezelfde richtingen als hierboven, alleen nu met de juiste hoek. Zie je dat de pijlen op de oranje nullcline plat liggen, en op de blauwe nullcline juist rechtop staan? Dat is precies wat je verwacht: op een nullcline verandert één van de twee populaties niet. En als je de pijlen met je ogen volgt, zie je de spiraal naar het evenwicht al ontstaan! Toch gebruiken we voor de eenvoud vaak de **losse pijlen**, want aan een bijna platte pijl (zoals rechtsonder) zie je niet goed of de predator nou toe- of afneemt.
+
 Als laatste willen we (net als in het vorige hoofdstuk) weten of de evenwichten stabiel of instabiel zijn. Hiervoor geven we Grind een geschatte waarde dichtbij een evenwicht mee, en gebruiken we de functie `newton`:
 
 ```{r results='hide'}
@@ -267,7 +279,7 @@ newton(state=c(R=0.4,N=0.8),plot=T)
 run(traject = T,tstep=0.1)
 ```
 
-De laatste regel gebruikt `run` met de optie `traject=T` om een trajectorie door de faseruimte te tekenen. Dit vertaalt het grafiekje door de tijd die we eerder hebben uitgerekend, naar een mooie inwaardse spiraal. Er zijn nog [veel meer opties](https://tbb.bio.uu.nl/rdb/grindR/basics.html) in grind.R. Als je wil zien welke argumenten een functie allemaal kent, kun je gebruik maken van `args`:
+De laatste regel gebruikt `run` met de optie `traject=T` om een trajectorie door de faseruimte te tekenen. Dit vertaalt het grafiekje door de tijd die we eerder hebben uitgerekend, naar een mooie inwaardse spiraal. Er zijn nog [veel meer opties](https://tbb.bio.uu.nl/rdb/grindR/basics.html) in Grind. Als je wil zien welke argumenten een functie allemaal kent, kun je gebruik maken van `args`:
 
 ```{r}
 #| code-fold: false
@@ -278,12 +290,14 @@ args(plane)
 Zo zie je bijvoorbeeld dat je de legenda zou kunnen verbergen met de `legend` optie, of de lijndikte (`lwd`) zou kunnen aanpassen. Met andere woorden: met R kunnen we zonder al te veel rekenwerk prachtige figuren genereren en wiskundige modellen doorrekenen! 
 
 ## Lotka-Volterra in Grind
-Als je de bovenstaande tutorial hebt gevolgd (en de packages hebt geïnstalleerd), kun je nu het volgende script overnemen en aan de slag met het uitbreiding van het Lotka-Volterra model waar de predatieterm verzadigt:
+Als je de bovenstaande tutorial hebt gevolgd (en het package hebt geïnstalleerd), kun je nu het volgende script overnemen en aan de slag met het uitbreiding van het Lotka-Volterra model waar de predatieterm verzadigt:
 
 ```{r}
 #| code-fold: false
 #| eval: true
 #| code-line-numbers: true
+
+library(grindR)
 
 model <- function(t, state, parms) {
   with(as.list(c(state,parms)), {
@@ -295,8 +309,8 @@ model <- function(t, state, parms) {
 p <- c(b=1,d=0.1,K=2,a=1,c=1,delta=0.3,c=1,h=1)  #parameters
 s <- c(R=1.1,N=0.1) #begin-dichtheden van R en N  
 
-colors[1] = "blue" #optioneel, default = 'red'
-colors[2] = "#FF7F50" #optioneel, default = 'blue'
+colors[1] = "blue" # optioneel, standaard is 'blue'
+colors[2] = "#FF7F50" # optioneel, standaard is 'darkorange'
 par(mfrow=c(1,2)) # optioneel, maakt 2 plotjes naast elkaar
 
 plane(xmax=3,ymax=2)
@@ -343,8 +357,8 @@ model <- function(t, state, parms) {
   }) 
 }  
 
-colors[1] = "blue" #optioneel, default = 'red'
-colors[2] = "#FF7F50" #optioneel, default = 'blue'
+colors[1] = "blue" # optioneel, standaard is 'blue'
+colors[2] = "#FF7F50" # optioneel, standaard is 'darkorange'
 
 p <- c(b=1,d=0.0,K=0.4,a=1,c=1,delta=0.3,c=1,h=1)  #parameters
 s <- c(R=0.7,N=0.2) #begin-dichtheden van R en N  
@@ -376,7 +390,6 @@ Bifurcaties kun je weergeven in een bifurcatiediagram, waarbij we de parameter d
 ```{r results='hide'}
 #| echo: false
 #| code-fold: true
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
 suppressMessages(library(ggplot2))
 suppressMessages(library(dplyr))
 ```
@@ -446,16 +459,17 @@ bifurcation_data %>%
 
 Omdat er bij hoge waarden van $K$ oscillaties zijn, geven de lijnen de minimale en maximale waarde van deze oscillaties aan. Omdat de parameter $K$ het draagvlak van de prooi beinvloed, geeft dit diagram dus weer wat er bijvoorbeeld zou gebeuren als we konijnen op de Veluwe gaan bijvoeren: eerst krijgen we meer konijnen, dan krijgen we alleen meer predatoren, en daarna begint het systeem harder en harder te schommelen! Zo zie je: het behoud van biodiversiteit is zelfs in dit simplistische "ecosysteem" niet triviaal!
 
-## grind.R kan nog veel meer
+## Grind kan nog veel meer
 
-Met het R-script `grind.R` kan je nog veel meer dan alleen faseplaatjes en bifurcaties analyseren. Zo kan je bijvoorbeeld met een zogeheten "interactie matrix" (waarin staat hoe alle soorten interacteren met alle soorten) een heel ecosysteem doorrekenen (zie @fig-grindvoorbeeld voor een voorbeeld met 30 soorten), wat fascinerend complexe en onvoorspelbare dynamiek kan opleveren. Hoewel [het brede scale aan functionaliteiten van grind.R](https://tbb.bio.uu.nl/rdb/grindR/manual.html) leuk zijn om mee te spelen, is dit geen leerstof. De algemene boodschap is dat we voor meer ingewikkelde systemen meestal niet met pen en papier te hoeven rekenen, maar de computer het werk kunnen laten doen! 
+Met het package `grindR` kan je nog veel meer dan alleen faseplaatjes en bifurcaties analyseren. Zo kan je bijvoorbeeld met een zogeheten "interactie matrix" (waarin staat hoe alle soorten interacteren met alle soorten) een heel ecosysteem doorrekenen (zie @fig-grindvoorbeeld voor een voorbeeld met 30 soorten), wat fascinerend complexe en onvoorspelbare dynamiek kan opleveren. Hoewel [het brede scale aan functionaliteiten van Grind](https://tbb.bio.uu.nl/rdb/grindR/manual.html) leuk zijn om mee te spelen, is dit geen leerstof. De algemene boodschap is dat we voor meer ingewikkelde systemen meestal niet met pen en papier te hoeven rekenen, maar de computer het werk kunnen laten doen! 
 
 
 ```{r results='hide'}
 #| label: fig-grindvoorbeeld
 #| code-fold: true
+#| message: false
 
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
+library(grindR)
 set.seed(12)
 model <- function(t, state, parms) {
   N <- state

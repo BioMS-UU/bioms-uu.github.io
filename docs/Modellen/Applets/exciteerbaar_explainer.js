@@ -1,4 +1,4 @@
-/* Exciteerbare-media-explainer (Biologische Modellen en Statistiek, hoofdstuk 18).
+/* Exciteerbare-media-explainer (Biologische Modellen en Statistiek).
  * Gebruik in Quarto (één regel, op de plek waar de app moet komen):
  *   <script src="Applets/exciteerbaar_explainer.js"></script>                        -> hele app met tabbladen
  *   <script src="Applets/exciteerbaar_explainer.js" data-tab="cel"></script>         -> alleen dat onderdeel
@@ -203,7 +203,7 @@ const HTML=`
 </nav>
 
 <section class="panel" id="tab-overzicht">
-  <h2>Hoofdstuk 18 in één oogopslag</h2>
+  <h2>Hoofdstuk {H} in één oogopslag</h2>
   <div class="grid2">
     <div>
       <p>Een zenuw- of hartcel is <b>exciteerbaar</b>: in <b>rust</b> gebeurt er niets, een kleine prikkel dooft meteen uit, maar een prikkel boven de <b>drempel</b> geeft een <i>all-or-nothing</i> respons: een <b>actiepotentiaal</b>. Daarna is de cel even ongevoelig voor nieuwe prikkels: de <b>refractaire periode</b>.</p>
@@ -217,20 +217,20 @@ const HTML=`
   </div>
 
   <div class="cards">
-    <div class="card ov"><span class="num">18.1</span><h4>Actiepotentialen, hoe zat dat ook alweer?</h4>
+    <div class="card ov"><span class="num">{H}.1</span><h4>Actiepotentialen, hoe zat dat ook alweer?</h4>
       <p>Rustpotentiaal (binnen negatief), prikkel boven de drempel, natriumkanalen open (positieve feedback: <b>depolarisatie</b>), kaliumkanalen open (<b>repolarisatie</b>), doorschieter omlaag (<b>hyperpolarisatie</b>) en herstel.</p></div>
-    <div class="card ov"><span class="num">18.2</span><h4>Hodgkin-Huxley model</h4>
+    <div class="card ov"><span class="num">{H}.2</span><h4>Hodgkin-Huxley model</h4>
       <p>Vier ODEs (V, m, n, h) met precies gemeten parameters. Zonder prikkel een rustpotentiaal, kleine prikkels herstellen, een grote prikkel geeft een piek: <i>all-or-nothing</i>. Tijdens de <b>refractaire periode</b> ligt de drempel verder weg.</p></div>
-    <div class="card ov"><span class="num">18.3</span><h4>Een simpeler ODE-model</h4>
+    <div class="card ov"><span class="num">{H}.3</span><h4>Een simpeler ODE-model</h4>
       <p>Het <b>FitzHugh-Nagumo model</b>: twee vergelijkingen, dus een faseruimte met twee nullclines en één stabiel evenwicht (de rust). Een actiepotentiaal is een grote omweg door die faseruimte; de refractaire periode komt doordat de rem W maar langzaam afneemt (ε ≪ 1).</p>
       <button class="b" data-go="cel">Geef een prikkel →</button></div>
-    <div class="card ov"><span class="num">18.4</span><h4>Actiepotentialen als PDE</h4>
+    <div class="card ov"><span class="num">{H}.4</span><h4>Actiepotentialen als PDE</h4>
       <p>Dezelfde ODEs in hokjes, met diffusie van V: een golf (rood) loopt door het weefsel met een band refractair weefsel (blauw) erachter. Twee golven die botsen doven uit; een prikkel vlak achter een golf dooft meteen.</p>
       <button class="b" data-go="golven" data-preset="vrij">Laat een golf lopen →</button></div>
-    <div class="card ov"><span class="num">18.5</span><h4>Ophopingen, blokkades en spiralen</h4>
+    <div class="card ov"><span class="num">{H}.5</span><h4>Ophopingen, blokkades en spiralen</h4>
       <p>Littekenweefsel geleidt niet (W = 1). Een golf krult om een vaste blokkade heen en trekt zichzelf weer recht. Maar een <b>tijdelijke</b> blokkade breekt de golf, die om zichzelf heen krult: een <b>spiraal</b>, oftewel een hartritmestoornis. Met virtueel experimenteren bedenk je ingrepen die anders "ondenkbaar" zijn.</p>
       <button class="b" data-go="golven" data-preset="tijdelijk">Maak een spiraal →</button></div>
-    <div class="card ov"><span class="num">18.6</span><h4>Exciteerbare media en andere golven</h4>
+    <div class="card ov"><span class="num">{H}.6</span><h4>Exciteerbare media en andere golven</h4>
       <p>Kenmerken: een drempelwaarde, een <i>all-or-nothing</i> respons door positieve feedback, propagatie door de ruimte, en een refractaire periode die de golven een richting geeft. Voorbeelden: epidemieën, bosbranden, calciumgolven op een eicel.</p></div>
     <div class="card ov"><span class="num">Opg.</span><h4>Clear!, epidemie, bosbrand</h4>
       <p>Een spiraal op het hart stoppen (alles tegelijk prikkelen werkt beter dan lokaal ingrijpen), een ziektegolf die een gevaccineerd dorp binnenrolt, een bosbrand die een drempel in de bomendichtheid heeft, en de drempelwaarde van het model bij a = −0,2.</p></div>
@@ -254,7 +254,7 @@ const HTML=`
 
 <section class="panel" id="tab-cel" hidden>
   <h2>Eén cel: het FitzHugh-Nagumo model</h2>
-  <p>Het model uit 18.3, met b = 1. Standaard staan a = 0,05 en ε = 0,015 ingesteld, dezelfde waarden als in de weefselsimulatie hiernaast; in het hoofdstuk zelf wordt met a = 0,2 en ε = 0,003 gerekend, schuif gerust. De cel zit in rust in het evenwicht V = 0, W = 0. <b>Geef een prikkel</b> zet V in één keer een stukje omhoog: een stap naar rechts in de faseruimte. Is die stap groot genoeg om voorbij het stijgende deel van de V-nullcline te komen, dan volgt een grote omweg: een actiepotentiaal. Geef daarna snel een tweede prikkel, of klik ergens in de faseruimte, en kijk wat er gebeurt.</p>
+  <p>Het model uit {H}.3, met b = 1. Standaard staan a = 0,05 en ε = 0,015 ingesteld, dezelfde waarden als in de weefselsimulatie hiernaast; in het hoofdstuk zelf wordt met a = 0,2 en ε = 0,003 gerekend, schuif gerust. De cel zit in rust in het evenwicht V = 0, W = 0. <b>Geef een prikkel</b> zet V in één keer een stukje omhoog: een stap naar rechts in de faseruimte. Is die stap groot genoeg om voorbij het stijgende deel van de V-nullcline te komen, dan volgt een grote omweg: een actiepotentiaal. Geef daarna snel een tweede prikkel, of klik ergens in de faseruimte, en kijk wat er gebeurt.</p>
   <div class="eqs"><span class="eqn">dV/dt = −V(V − a)(V − 1) − W</span><span class="eqn">dW/dt = ε(V − bW)</span></div>
   <div class="btns">
     <button class="b primary" id="ce-stim">⚡ Geef een prikkel</button>
@@ -279,8 +279,8 @@ const HTML=`
 
 <section class="panel" id="tab-golven" hidden>
   <h2>Golven en spiralen in een stukje weefsel</h2>
-  <p>Hetzelfde model, maar nu in hokjes: elk hokje is een cel met een eigen V en W, en V diffundeert naar de buurhokjes (een PDE, zoals in 18.4). Een geprikkelde cel prikkelt zo haar buren, en een actiepotentiaal loopt als <b>golf</b> door het weefsel. De parameters zijn die van de simulaties in het hoofdstuk (a = 0,05, b = 3, ε = 0,005), op een weefsel van 192 bij 80 hokjes. <b>Klik of sleep</b> op het weefsel om het te prikkelen.</p>
-  <div class="btns"><span class="muted" style="font-size:.88rem">Scenario:</span><div class="seg" id="wv-presets"><button data-p="vrij" aria-pressed="true">Vrije golf (18.4)</button><button data-p="blok">Blokkade (18.5)</button><button data-p="tijdelijk">Tijdelijke blokkade: spiraal (18.5)</button><button data-p="doolhof">Doolhof</button></div></div>
+  <p>Hetzelfde model, maar nu in hokjes: elk hokje is een cel met een eigen V en W, en V diffundeert naar de buurhokjes (een PDE, zoals in {H}.4). Een geprikkelde cel prikkelt zo haar buren, en een actiepotentiaal loopt als <b>golf</b> door het weefsel. De parameters zijn die van de simulaties in het hoofdstuk (a = 0,05, b = 3, ε = 0,005), op een weefsel van 192 bij 80 hokjes. <b>Klik of sleep</b> op het weefsel om het te prikkelen.</p>
+  <div class="btns"><span class="muted" style="font-size:.88rem">Scenario:</span><div class="seg" id="wv-presets"><button data-p="vrij" aria-pressed="true">Vrije golf ({H}.4)</button><button data-p="blok">Blokkade ({H}.5)</button><button data-p="tijdelijk">Tijdelijke blokkade: spiraal ({H}.5)</button><button data-p="doolhof">Doolhof</button></div></div>
   <div class="card"><canvas id="wv-grid" class="wide"></canvas>
     <div class="legend"><span><i class="dot" style="background:var(--accent)"></i>V hoog: actiepotentiaal</span><span><i class="dot" style="background:var(--accent2)"></i>W hoog: refractair</span><span><i class="dot" style="background:var(--muted)"></i>blokkade (W = 1)</span><span class="stat nomath" id="wv-stat"></span></div></div>
   <div class="btns">
@@ -307,7 +307,9 @@ const HTML=`
 function mount(host){
 if(host.__appMounted) return; host.__appMounted=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML+'</div>';
+/* {H} in de tekst = nummer van dit hoofdstuk, afgelezen van de titel op de pagina: klopt dus ook na hernummeren */
+const HNR=(document.querySelector('main h1.title .chapter-number')||{textContent:''}).textContent.trim();
+root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML.replace(/Hoofdstuk \{H\}/g,HNR?'Hoofdstuk '+HNR:'Dit hoofdstuk').replace(/\{H\}\./g,HNR?HNR+'.':'')+'</div>';
 const $=s=>root.querySelector(s);
 const urlP=new URLSearchParams(location.search), useUrl=host.hasAttribute('data-url-params');
 const params={get:k=>host.dataset[k]!=null?host.dataset[k]:(useUrl?urlP.get(k):null)};

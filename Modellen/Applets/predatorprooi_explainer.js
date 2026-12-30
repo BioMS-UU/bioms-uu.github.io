@@ -1,4 +1,4 @@
-/* Predator-prooi-explainer (Biologische Modellen en Statistiek, hoofdstuk 14).
+/* Predator-prooi-explainer (Biologische Modellen en Statistiek).
  * Gebruik in Quarto (één regel, op de plek waar de app moet komen):
  *   <script src="Applets/predatorprooi_explainer.js"></script>                        -> hele app met tabbladen
  *   <script src="Applets/predatorprooi_explainer.js" data-tab="fase"></script>        -> alleen dat onderdeel
@@ -214,7 +214,7 @@ const HTML=`
 </nav>
 
 <section class="panel" id="tab-overzicht">
-  <h2>Hoofdstuk 14 in één oogopslag</h2>
+  <h2>Hoofdstuk {H} in één oogopslag</h2>
   <div class="grid2">
     <div>
       <p>Populaties leven niet alleen. Als vossen konijnen eten, komen de variabelen in <b>elkaars vergelijking</b> terug: een <b><span class="nomath">2D</span>-systeem van ODEs</b>. Voor de <span class="prey">prooi</span> R en de <span class="pred">predator</span> N (het <b>Lotka-Volterra model</b> uit het hoofdstuk):</p>
@@ -232,19 +232,19 @@ const HTML=`
   </div>
 
   <div class="cards">
-    <div class="card ov"><span class="num">14.2</span><h4>Konijnen en vossen</h4>
+    <div class="card ov"><span class="num">{H}.2</span><h4>Konijnen en vossen</h4>
       <p>Konijnen (R) hebben dichtheidsafhankelijke geboorte b en sterfte d. Predatie gaat met aRN: evenredig met beide dichtheden. Vossen (N) groeien alleen door predatie (<i class="mi">caRN</i>, met conversie c ≤ 1) en sterven met snelheid δ.</p></div>
-    <div class="card ov"><span class="num">14.3</span><h4>Evenwichtsanalyse van <span class="nomath">2D</span>-systemen</h4>
+    <div class="card ov"><span class="num">{H}.3</span><h4>Evenwichtsanalyse van <span class="nomath">2D</span>-systemen</h4>
       <p>Een <span class="nomath">2D</span>-systeem is pas in evenwicht als <b>beide</b> ODEs nul zijn. Oplossen kan, maar vertelt niet hoe de populaties <i>in de tijd</i> veranderen. Daarvoor gebruik je een faseruimte.</p></div>
-    <div class="card ov"><span class="num">14.4</span><h4>Wat zijn faseruimtes?</h4>
+    <div class="card ov"><span class="num">{H}.4</span><h4>Wat zijn faseruimtes?</h4>
       <p>Een assenstelsel met R op de x-as en N op de y-as: elk punt is een toestand. Bij lage dichtheden zijn de termen met R² en RN verwaarloosbaar: de prooi groeit (b &gt; d) en de predator sterft uit (−δN).</p>
       <button class="b" data-go="stappen">Bouw de faseruimte op →</button></div>
-    <div class="card ov"><span class="num">14.5</span><h4>Nullclines en vectorvelden</h4>
+    <div class="card ov"><span class="num">{H}.5</span><h4>Nullclines en vectorvelden</h4>
       <p>Predator-nullclines: N = 0 en R = δ/(ca). Prooi-nullclines: R = 0 en N = (b(1 − R/K) − d)/a. Als je een nullcline passeert, klapt het pijltje van die variabele om.</p>
       <button class="b" data-go="fase">Naar de faseruimte →</button></div>
-    <div class="card ov"><span class="num">14.6</span><h4>Stabiele en instabiele evenwichten</h4>
+    <div class="card ov"><span class="num">{H}.6</span><h4>Stabiele en instabiele evenwichten</h4>
       <p>Verstoor het evenwicht een beetje: keert het systeem na <b>elke</b> verstoring terug, dan is het stabiel (●). Zo niet, dan instabiel (○). Het punt (0, 0) is instabiel: een paar konijnen groeien meteen uit.</p></div>
-    <div class="card ov"><span class="num">14.7</span><h4>Verhoogde death rate van predatoren</h4>
+    <div class="card ov"><span class="num">{H}.7</span><h4>Verhoogde death rate van predatoren</h4>
       <p>Een hogere δ schuift de nullcline R = δ/(ca) naar rechts. Schuift hij voorbij het prooi-evenwicht, dan sterven de vossen uit. Een hogere b van de prooi geeft juist alleen méér vossen: tegenintuïtief!</p>
       <button class="b" data-go="fase">Probeer de scenario's →</button></div>
     <div class="card ov"><span class="num">Opg.</span><h4>Zeehonden, ruimte en virussen</h4>
@@ -293,7 +293,7 @@ const HTML=`
 
 <section class="panel" id="tab-stappen" hidden>
   <h2>Stap voor stap: een faseruimte tekenen</h2>
-  <p>Zo bouw je, met pen en papier, de faseruimte van het predator-prooi model op (paragrafen 14.4 tot en met 14.6). Druk op <b>Volgende</b> om de stappen één voor één te doorlopen.</p>
+  <p>Zo bouw je, met pen en papier, de faseruimte van het predator-prooi model op (paragrafen {H}.4 tot en met {H}.6). Druk op <b>Volgende</b> om de stappen één voor één te doorlopen.</p>
   <div class="grid2">
     <div class="card"><div class="ptitle" id="sp-title"></div><canvas id="sp-phase" class="plot"></canvas></div>
     <div class="steps">
@@ -314,7 +314,9 @@ const HTML=`
 function mount(host){
 if(host.__appMounted) return; host.__appMounted=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML+'</div>';
+/* {H} in de tekst = nummer van dit hoofdstuk, afgelezen van de titel op de pagina: klopt dus ook na hernummeren */
+const HNR=(document.querySelector('main h1.title .chapter-number')||{textContent:''}).textContent.trim();
+root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML.replace(/Hoofdstuk \{H\}/g,HNR?'Hoofdstuk '+HNR:'Dit hoofdstuk').replace(/\{H\}\./g,HNR?HNR+'.':'')+'</div>';
 const $=s=>root.querySelector(s);
 const urlP=new URLSearchParams(location.search), useUrl=host.hasAttribute('data-url-params');
 const params={get:k=>host.dataset[k]!=null?host.dataset[k]:(useUrl?urlP.get(k):null)};

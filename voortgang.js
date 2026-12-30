@@ -5,7 +5,8 @@
 //     titel en onderaan) en in de studieplanner;
 //   - Gemaakt: komt vanzelf als alle opgaven van het hoofdstuk zijn afgevinkt.
 //     Elke opgave heeft daarvoor een eigen rondje; in de planner kan dit niet;
-//   - Herkauwd: opnieuw bekeken voor de toets. Alleen in de studieplanner.
+//   - Herkauwd: opnieuw bekeken voor de toets. In de studieplanner, of op het
+//     eindscherm van de quiz onder "Herkauwen" (Modellen/Applets/*_explainer.js).
 //
 // De studieplanner (planning.qmd, <table id="planning-tabel">) krijgt hiervoor
 // drie kolommen, gevuld op basis van de tekst in Inhoud:
@@ -14,7 +15,9 @@
 //   - [Rstudio installeren]: een losse taak, alleen in de eerste kolom, telt niet
 //     mee in de tellers. Staat er direct "(H1)" achter, dan linkt de taak naar H1;
 //   - Basiswiskunde: staat altijd op gelezen, telt niet mee.
-// Welke opgaven bij een hoofdstuk horen staat in #planning-opgaven (planning.qmd).
+// Welke opgaven bij een hoofdstuk horen staat in #planning-opgaven (planning.qmd),
+// en welke hoofdstukken een herkauw-quiz hebben in #planning-quiz. Bij die laatste
+// staat naast het rondje onder 🐮 een link naar de quiz; afvinken kan op beide plekken.
 // Een regel kleurt mee als hij klaar is: een hoorcollege als de hoofdstukken
 // gelezen zijn, een werkcollege als de opgaven gemaakt zijn, zelfstudie als
 // allebei klaar is. Toetsen en deadlines kleuren niet.
@@ -86,7 +89,8 @@
   function wissel(p, veld) {
     staat = lees();
     if (staat[veld][p]) delete staat[veld][p]; else staat[veld][p] = 1;
-    if (!staat.h[p]) delete staat.t[p];  // niet af, dus ook niet herkauwd
+    if (veld === "t" && staat.t[p]) staat.h[p] = 1;  // herkauwd is ook gelezen
+    if (!staat.h[p]) delete staat.t[p];              // niet gelezen, dus ook niet herkauwd
     bewaar();
     ververs();
   }
@@ -215,6 +219,9 @@
     // { "Modellen/zwermen.html": ["exr-...", ...] }
     var opgavenVan = {};
     try { opgavenVan = JSON.parse(document.getElementById("planning-opgaven").textContent); } catch (e) { /* geen lijst */ }
+    // ["Modellen/zwermen.html", ...]: hoofdstukken met een quiz onder "Herkauwen"
+    var metQuiz = [];
+    try { metQuiz = JSON.parse(document.getElementById("planning-quiz").textContent); } catch (e) { /* geen lijst */ }
     function openOpgaven(p) { return (opgavenVan[p] || []).filter(function (id) { return !staat.o[id]; }); }
     function heeftOpgaven(p) { return (opgavenVan[p] || []).length > 0; }
     function gemaakt(p) { return !openOpgaven(p).length; }  // ook waar als er geen opgaven zijn
@@ -281,6 +288,13 @@
       if (veld === "h" && item.soort === "hoofdstuk") regel.appendChild(el("span", "voortgang-naam", item.naam));
       var los = veld !== "o" && (item.soort === "hoofdstuk" || (item.soort === "taak" && veld === "h"));
       var url = item.url;
+      // Is er een quiz, dan staat er een link naartoe naast het rondje
+      if (veld === "t" && item.soort === "hoofdstuk" && metQuiz.indexOf(item.paden[0]) >= 0) {
+        var quiz = el("a", "voortgang-stand", "quiz");
+        quiz.href = url + "#herkauwen";
+        quiz.title = "Naar de herkauw-quiz van dit hoofdstuk";
+        regel.appendChild(quiz);
+      }
       var v = { regel: regel, item: item, veld: veld, los: los, node: el(los ? "button" : veld === "o" && url ? "a" : "span", los ? "voortgang-vink" : "voortgang-stand") };
       if (los) {
         v.node.type = "button";
@@ -383,14 +397,12 @@
       vakjes.forEach(function (v) {
         var p = v.item.paden[0];
         if (v.los) {
-          var af = !!staat[v.veld][p], dicht = v.veld === "t" && !klaar(p);
+          var af = !!staat[v.veld][p];
           v.node.textContent = af ? "✓" : "";
           v.node.classList.toggle("af", af);
-          v.node.disabled = dicht;
           v.node.setAttribute("aria-pressed", af);
           v.node.setAttribute("aria-label", v.item.titel + (v.veld === "t" ? ": herkauwd" : v.item.soort === "taak" ? ": gedaan" : ": gelezen"));
-          v.node.title = dicht ? "Eerst het hoofdstuk lezen"
-            : v.item.soort === "taak" ? (af ? "Gedaan" : "Nog niet gedaan")
+          v.node.title = v.item.soort === "taak" ? (af ? "Gedaan" : "Nog niet gedaan")
             : v.veld === "h" ? (af ? "Gelezen" : "Nog niet gelezen")
             : (af ? "Herkauwd" : "Vink dit pas aan als je het hoofdstuk opnieuw hebt bekeken voor de toets");
         } else if (v.item.soort === "hoofdstuk") {
@@ -444,7 +456,61 @@
     return teken;
   }
 
-  var tekenaars = [hoofdstukKnoppen(), opgaven(), planningTabel()].filter(Boolean);
+  // -- vinkje op het eindscherm van de quiz onder "Herkauwen" -----------------
+  // De quizzen staan elk in een eigen shadow DOM; hun eindscherm (.endcard in
+  // #qz-box) wordt steeds opnieuw opgebouwd, dus we zetten de knop er telkens in.
+  function herkauwQuiz() {
+    var main = document.querySelector("main#quarto-document-content");
+    if (!main || !hoofdstukNummer()) return null;
+    var hier = pad(location.href), knop = null;
+    var dozen = Array.prototype.map.call(main.querySelectorAll("*"), function (n) {
+      return n.shadowRoot && n.shadowRoot.querySelector("#qz-box");
+    }).filter(Boolean);
+    if (!dozen.length) return null;
+
+    function teken() {
+      if (!knop) return;
+      var af = !!staat.t[hier];
+      knop.textContent = af ? "✓ Herkauwd 🐮" : "Genoeg herkauwd? Vink het af! 🐮";
+      knop.classList.toggle("primary", af);
+      knop.setAttribute("aria-pressed", af);
+    }
+    function plaats(doos) {
+      var eind = doos.querySelector(".endcard");
+      if (!eind || eind.querySelector(".herkauwd")) return;
+      var vak = el("div", "herkauwd nomath");
+      vak.style.marginTop = "1.2em";
+      knop = el("button", "b");
+      knop.type = "button";
+      knop.style.fontSize = "1rem";
+      knop.addEventListener("click", function () {
+        wissel(hier, "t");
+      });
+      vak.appendChild(knop);
+      var planning = document.querySelector('#quarto-sidebar a[href$="planning.html"]');
+      if (planning) {
+        var uitleg = el("p", "muted", "Dit vinkje zie je terug in je ");
+        uitleg.style.cssText = "font-size:.85rem;margin:.5em 0 0";
+        var a = el("a", "", "studieplanner");
+        a.href = planning.href;
+        a.style.color = "var(--accent)";
+        uitleg.appendChild(a);
+        uitleg.appendChild(document.createTextNode("."));
+        vak.appendChild(uitleg);
+      }
+      eind.appendChild(vak);
+      var opnieuw = eind.querySelector("#qz-again");
+      if (opnieuw) opnieuw.classList.remove("primary");
+      teken();
+    }
+    dozen.forEach(function (doos) {
+      new MutationObserver(function () { plaats(doos); }).observe(doos, { childList: true });
+      plaats(doos);
+    });
+    return teken;
+  }
+
+  var tekenaars = [hoofdstukKnoppen(), opgaven(), herkauwQuiz(), planningTabel()].filter(Boolean);
   function ververs() {
     staat = lees();
     tekenaars.forEach(function (f) { f(); });

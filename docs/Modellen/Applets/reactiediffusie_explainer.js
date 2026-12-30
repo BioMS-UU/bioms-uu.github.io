@@ -1,4 +1,4 @@
-/* Reactie-diffusie-explainer (Biologische Modellen en Statistiek, hoofdstuk 17).
+/* Reactie-diffusie-explainer (Biologische Modellen en Statistiek).
  * Gebruik in Quarto (één regel, op de plek waar de app moet komen):
  *   <script src="Applets/reactiediffusie_explainer.js"></script>                          -> hele app met tabbladen
  *   <script src="Applets/reactiediffusie_explainer.js" data-tab="turing"></script>        -> alleen dat onderdeel
@@ -228,7 +228,7 @@ const HTML=`
 </nav>
 
 <section class="panel" id="tab-overzicht">
-  <h2>Hoofdstuk 17 in één oogopslag</h2>
+  <h2>Hoofdstuk {H} in één oogopslag</h2>
   <div class="grid2">
     <div>
       <p>Een <b>reactievergelijking</b> zoals DNA → mRNA → eiwit vertaal je in ODEs door elk proces een term te geven: aanmaak met een constante snelheid, afbraak evenredig met de hoeveelheid (<span class="eqn">dM/dt = e − dM</span>). Zet je die cellen in <b>hokjes</b>, dan kun je ook <b>diffusie</b> modelleren: elk hokje wisselt een fractie van zijn inhoud uit met zijn buren. Dat vervaagt verschillen, zoals een foto die je blurt.</p>
@@ -241,17 +241,17 @@ const HTML=`
   </div>
 
   <div class="cards">
-    <div class="card ov"><span class="num">17.1</span><h4>Van reactievergelijking naar ODEs</h4>
+    <div class="card ov"><span class="num">{H}.1</span><h4>Van reactievergelijking naar ODEs</h4>
       <p>Elk pijltje wordt een term. mRNA wordt afgeschreven (+e), breekt af (−dM) en wordt vertaald naar eiwit (+vM in dE/dt). Een reactie tussen twee stoffen, zoals E + S → C, gaat met snelheid k·E·S: evenredig met beide concentraties.</p></div>
-    <div class="card ov"><span class="num">17.2</span><h4>Diffusie tussen hokjes</h4>
+    <div class="card ov"><span class="num">{H}.2</span><h4>Diffusie tussen hokjes</h4>
       <p>Deel de ruimte op in hokjes. Per stap stroomt een fractie D van de inhoud naar elk buurhokje. De totale hoeveelheid blijft gelijk, de verschillen worden kleiner. Met oneindig kleine hokjes krijg je een <b>PDE</b>: tijd én ruimte als onafhankelijke variabelen.</p>
       <button class="b" data-go="diffusie">Stap voor stap →</button></div>
-    <div class="card ov"><span class="num">17.3</span><h4>Activerende en remmende eiwitten</h4>
+    <div class="card ov"><span class="num">{H}.3</span><h4>Activerende en remmende eiwitten</h4>
       <p>De activator maakt meer van zichzelf en van de inhibitor; de inhibitor remt allebei. Het ODE-systeem heeft twee gebogen nullclines en meerdere evenwichten: <b>bistabiliteit</b>. Waar je uitkomt, hangt af van waar je begint (zie ook hysterese).</p></div>
-    <div class="card ov"><span class="num">17.4</span><h4>Turing-patronen</h4>
+    <div class="card ov"><span class="num">{H}.4</span><h4>Turing-patronen</h4>
       <p>Zet A en I in hokjes en laat ze diffunderen. Als de inhibitor veel sneller diffundeert dan de activator, ontstaan uit ruis stabiele vlekken en strepen. Diffundeert de activator net zo snel, dan verdwijnt het patroon.</p>
       <button class="b" data-go="turing">Maak een zebra →</button></div>
-    <div class="card ov"><span class="num">17.5</span><h4>Niet elk patroon is een Turing-patroon</h4>
+    <div class="card ov"><span class="num">{H}.5</span><h4>Niet elk patroon is een Turing-patroon</h4>
       <p>Dat een mechanisme een patroon <i>kan</i> verklaren, bewijst niet dat het dat <i>doet</i>. De strepen van een fruitvliegembryo komen van een genencascade, en een simpele meerderheidsregel maakt ook "struikgewas".</p></div>
     <div class="card ov"><span class="num">Opg.</span><h4>Opgaven</h4>
       <p>Michaelis-Menten-kinetiek omzetten in ODEs, diffusie met een te grote stap (D = 0,3: wat gaat er mis?), en bacteriën die hun buren helpen maar op afstand vergiftigen met bijproducten: ook daar ontstaan groepjes.</p></div>
@@ -326,7 +326,9 @@ const HTML=`
 function mount(host){
 if(host.__appMounted) return; host.__appMounted=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<style>'+STYLE+EXTRA+'</style><div class="app">'+HTML+'</div>';
+/* {H} in de tekst = nummer van dit hoofdstuk, afgelezen van de titel op de pagina: klopt dus ook na hernummeren */
+const HNR=(document.querySelector('main h1.title .chapter-number')||{textContent:''}).textContent.trim();
+root.innerHTML='<style>'+STYLE+EXTRA+'</style><div class="app">'+HTML.replace(/Hoofdstuk \{H\}/g,HNR?'Hoofdstuk '+HNR:'Dit hoofdstuk').replace(/\{H\}\./g,HNR?HNR+'.':'')+'</div>';
 const $=s=>root.querySelector(s);
 const urlP=new URLSearchParams(location.search), useUrl=host.hasAttribute('data-url-params');
 const params={get:k=>host.dataset[k]!=null?host.dataset[k]:(useUrl?urlP.get(k):null)};
@@ -587,7 +589,7 @@ const diffu=(()=>{
       s+=`Het midden had ${dnum(h0[0])} en heeft nu ${dnum(mid)}; de buur had ${dnum(h0[1])} en heeft nu ${dnum(nb)}. `;
       s+=`Het totaal blijft ${dnum(total())}: diffusie <b>verplaatst</b> alleen, er wordt niets aangemaakt of afgebroken. `;
       if(t>=6&&Math.max(...C)-Math.min(...C)<0.6&&!exploded) s+=`De verschillen zijn bijna weg: het patroon (de stip in het midden) is vervaagd.`; }
-    if(D>0.25) s+=` <b>Let op:</b> bij D = ${dnum(D)} gaat er 4 × ${dnum(D)} = ${Math.round(weg*100)}% van de inhoud weg: meer dan er in zit. De hoeveelheid wordt negatief, en het model ontploft. De tijdstap is te groot. Dit is vergelijkbaar met de "te grote" tijdstappen bij de groei van de konijnen in hoofdstuk 11 (zie ook de opgave Diffusie simuleren).`;
+    if(D>0.25) s+=` <b>Let op:</b> bij D = ${dnum(D)} gaat er 4 × ${dnum(D)} = ${Math.round(weg*100)}% van de inhoud weg: meer dan er in zit. De hoeveelheid wordt negatief, en het model ontploft. De tijdstap is te groot. Dit is vergelijkbaar met de "te grote" tijdstappen bij de groei van de konijnen in hoofdstuk <i>Modelleren met ODEs</i> (zie ook de opgave Diffusie simuleren).`;
     else if(D===0.25) s+=` Bij D = 0,25 geeft een hokje precies alles weg aan zijn vier buren: de grens van wat nog kan.`;
     if(exploded) s+=` <b>Ontploft!</b> Druk op Opnieuw en kies een kleinere D.`;
     txt.innerHTML=s; }
@@ -693,7 +695,7 @@ const quiz=(()=>{
     {q:'In de opgave probeer je een diffusieconstante van D = 0,3. Wat gaat er mis?',
      o:['Het middelste hokje geeft 4 × 30% = 120% weg en wordt negatief','Niets, de verf verspreidt zich alleen wat sneller over de vier buren','De buren krijgen samen meer verf dan het midden verliest','De totale hoeveelheid verf neemt elke stap een beetje toe'], a:0,
      h:'Hoeveel procent van de inhoud gaat er in één stap naar de vier buren samen?',
-     e:'Met vier buren verdwijnt 4 × 0,3 = 120% van de inhoud: onmogelijk, de tijdstap is te groot. Dit is vergelijkbaar met de "te grote" tijdstappen bij de groei van de konijnen in hoofdstuk 11. Een PDE met oneindig kleine hokjes en stapjes heeft dit probleem niet.'},
+     e:'Met vier buren verdwijnt 4 × 0,3 = 120% van de inhoud: onmogelijk, de tijdstap is te groot. Dit is vergelijkbaar met de "te grote" tijdstappen bij de groei van de konijnen in hoofdstuk <i>Modelleren met ODEs</i>. Een PDE met oneindig kleine hokjes en stapjes heeft dit probleem niet.'},
     {q:'Wat is het verschil tussen een PDE en een ODE?',
      o:['Een PDE volgt een stof in tijd én ruimte, een ODE alleen in tijd','Een PDE beschrijft losse individuen, een ODE hele populaties','Een PDE heeft meer toestandsvariabelen dan een ODE, maar dezelfde vorm','Een PDE is een ODE waarin ook toeval (ruis) is opgenomen'], a:0,
      h:'Waar staat de P voor? Denk aan "oneindig kleine hokjes".',

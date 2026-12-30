@@ -340,9 +340,66 @@ abline(a=80,b=-1, lwd=2,col="#2d43fc")
 
 ```
 
+De blauwe en de oranje pijltjes hebben we los van elkaar bepaald: de horizontale pijl laat zien wat er met de prooi gebeurt, en de verticale pijl wat er met de predator gebeurt. Maar in het echt gebeurt dit natuurlijk tegelijk. Kijk bijvoorbeeld rechtsonder in het diagram: daar komen er vossen bij, *terwijl* het aantal konijnen afneemt. We schuiven in de faseruimte dus naar boven én naar links, oftewel schuin naar linksboven. Dit kunnen we voor elk gebied tekenen met één zwarte pijl:
+
+```{r}
+#| fig.width: 7
+#| fig.height: 4
+#| code-fold: true
+
+vectorfield <- function(x,y,dx,dy){
+  arrows(x, y, x+0, y+dy, length = 0.07, angle = 20, col="#f2790f",lwd=2)
+  arrows(x, y, x+dx, y+0, length = 0.07, angle = 20, col="#2d43fc",lwd=2)
+}
+
+# zwarte pijl: de twee veranderingen samen
+samen <- function(x,y,dx,dy){
+  segments(c(x+dx,x), c(y,y+dy), x+dx, y+dy, lty=3, col="grey50")
+  arrows(x, y, x+dx, y+dy, length = 0.09, angle = 20, col="black",lwd=2.5)
+}
+
+N <- 1:100
+R <- 1:100
+
+par(pty="s",mfrow=c(1,1),mar=c(4,4,1,1.5))
+
+plot(R,N,  col.axis="#f2790f",type='n',xaxt='n',xlab="",ylab="",axes=FALSE, frame.plot=TRUE)
+
+mtext("R", side=1, line=2, col="#2d43fc", cex=1.5, at=90)
+mtext("N", side=2, line=2, col="#f2790f", cex=1.5,adj=1,las=2, at=90)
+mtext("0", side=2, line=1, col="black", cex=1,adj=1,las=2, at=0)
+mtext("0", side=1, line=1, col="black", cex=1,adj=0,las=1, at=-1)
+
+Axis(side=1, labels=FALSE)
+Axis(side=2, labels=FALSE)
+
+vectorfield(5,12,10,-10)
+vectorfield(95,6,-10,10)
+vectorfield(50,6,10,10)
+vectorfield(15,95,-10,-10)
+
+samen(5,12,10,-10)
+samen(95,6,-10,10)
+samen(50,6,10,10)
+samen(15,95,-10,-10)
+
+abline(h=0, lwd=2, col="#f2790f")
+
+abline(v=40, lwd=2, col="#f2790f")
+
+abline(v=0, lwd=2, col="#2d43fc",)
+
+abline(a=80,b=-1, lwd=2,col="#2d43fc")
+
+```
+
+Let op: hoe schuin de zwarte pijl precies staat, weten we met pen en papier meestal niet. We hebben namelijk alleen bepaald of een populatie toe- of afneemt, en niet hoe snel dat gaat. Als de konijnen heel snel afnemen en er maar langzaam vossen bijkomen, dan ligt de zwarte pijl bijna plat. Voor een goede schets is dat niet erg: "naar linksboven" is precies genoeg.
+
 Laten we even stil staan bij wat het diagram dat we net hebben geconstrueerd eigenlijk betekent. In het diagram worden alle mogelijke toestanden^[Dat wil zeggen: alle mogelijke combinaties van hoeveelheden predator en prooi] weergegeven voor onze prooi- en predatordichtheden (toestanden wordt ook wel fasen genoemd, vandaar het woord faseruimte). Met dit diagram kunnen we aflezen hoe de populaties zullen veranderen over de tijd. In het vorige hoofdstuk hebben we besproken dat het vinden van algemene oplossingen (de functie die precies omschrijft hoe populaties veranderen) vaak te moeilijk is. Voor het bovenstaande predator-prooi model is dat zelfs *onmogelijk*. Gelukkig kunnen we met behulp van faseruimtes (zelfs met pen en papier!) specifieke oplossingen aflezen. Dat wil zeggen: gegeven een bepaalde begintoestand, waar zal het systeem zich heen bewegen? In @fig-faseruimteoplossingenlv zie je dat we op die manier een "traject" (*trajectory*) door de ruimte kunnen tekenen, wat direct vertaalt in een specifieke oplossing. Zo kunnen we toch voorspellen wat het systeem gaat doen!
 
 ![Vanuit een faseruimte kunnen we aflezen hoe de populaties zich door de tijd zullen veranderen, en zo specifieke oplossingen schetsen!](figuren/trajectory_LV.png){#fig-faseruimteoplossingenlv}
+
+Bij het schetsen van zo'n traject helpen de nullclines je een handje. Op een nullcline staat één van de twee populaties namelijk even stil, en verandert alleen de andere. Kijk maar in @fig-faseruimteoplossingenlv: op de oranje nullcline verandert de predator niet, dus steekt het traject deze lijn precies **horizontaal** over. Op de blauwe nullcline verandert de prooi niet, dus steekt het traject deze lijn precies **verticaal** over. Klopt dat niet in jouw schets? Dan weet je meteen dat er iets mis is!
 
 ## Stabiele en instabiele evenwichten in 2D systemen
 
@@ -615,19 +672,14 @@ Aangenomen dat de parameters positief zijn (en dat de infectie zich kan versprei
 
 c. Waarom is de eerste piek van de rode lijn het hoogst?
 
-```{r, results='hide',warning=FALSE,echo=FALSE,message=FALSE}
-
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
-
-```
-
 ```{r}
 #| code-fold: true
 #| eval: true
 #| fig.width: 6
 #| fig.height: 3
 #| fig-align: "center"
-#source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
+#| message: false
+library(grindR)
 par(mar=c(4,4,0,2))
 
 model <- function(t, state, parms){

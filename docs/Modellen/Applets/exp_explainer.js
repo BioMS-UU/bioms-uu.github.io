@@ -1,4 +1,4 @@
-/* Exponentiële-groei-explainer (Biologische Modellen en Statistiek, hoofdstuk 10).
+/* Exponentiële-groei-explainer (Biologische Modellen en Statistiek).
  * Gebruik in Quarto (één regel, op de plek waar de app moet komen):
  *   <script src="Applets/exp_explainer.js"></script>                        -> hele app met tabbladen
  *   <script src="Applets/exp_explainer.js" data-tab="raden"></script>       -> alleen dat onderdeel
@@ -225,7 +225,7 @@ const HTML=`
     <p><b>Wat is dit?</b> Dit is het eerste van een reeks zelfstudie-blokken. Aan het eind van elk hoofdstuk over biologische modellen vind je er één, steeds met dezelfde drie delen: het hoofdstuk <b>in één oogopslag</b>, een paar <b>interactieve figuren</b> waarin je zelf aan de knoppen draait, en een korte <b>quiz</b>.</p>
     <p>Ze zijn bedoeld om zelf na te gaan of je de kern van het hoofdstuk begrijpt. Je hoeft niets in te leveren. Je antwoorden in de quiz worden in deze browser onthouden, dus je kunt later terugkomen, bijvoorbeeld bij de voorbereiding op de toets. Kom je er niet uit, blader dan terug naar het hoofdstuk of vraag het aan je studentassistent.</p>
   </div>
-  <h2>Hoofdstuk 10 in één oogopslag</h2>
+  <h2>Hoofdstuk {H} in één oogopslag</h2>
   <div class="grid2">
     <div>
       <p>Groei is <b>exponentieel</b> als de <b>percentuele toename constant</b> blijft: elke stap wordt het aantal met dezelfde factor r vermenigvuldigd. Verdubbelen (+100%) is exponentieel, maar +5% per stap óók. Snelle groei is dus niet hetzelfde als exponentiële groei.</p>
@@ -244,20 +244,20 @@ const HTML=`
   </div>
 
   <div class="cards">
-    <div class="card ov"><span class="num">10.2</span><h4>Bergen met rijst</h4>
+    <div class="card ov"><span class="num">{H}.2</span><h4>Bergen met rijst</h4>
       <p>Eén korrel op het eerste vakje, en elk vakje het dubbele. Op het 64e vakje liggen 2<sup class="nomath">63</sup> korrels, in totaal 2<sup class="nomath">64</sup> − 1 ≈ 1,8·10<sup class="nomath">19</sup>. Wat klein begint, wordt met verdubbelingen onvoorstelbaar groot.</p></div>
-    <div class="card ov"><span class="num">10.3</span><h4>Verdubbelingen modelleren</h4>
+    <div class="card ov"><span class="num">{H}.3</span><h4>Verdubbelingen modelleren</h4>
       <p>Variabele R, parameters r = 2 en n = 64, en een <b>initiële conditie</b> R(0) = 1. De <b>differentievergelijking</b> R(t+1) = 2·R(t) rekent van de ene stap naar de volgende. In <span class="nomath">R</span> doe je dat met een for-loop.</p>
       <button class="b" data-go="stappen">Loop de loop door →</button></div>
-    <div class="card ov"><span class="num">10.4</span><h4>Wat is exponentieel?</h4>
+    <div class="card ov"><span class="num">{H}.4</span><h4>Wat is exponentieel?</h4>
       <p>Niet "snel", maar: een <b>constante percentuele toename</b>. Of dat zo is, zie je door te plotten met <span class="mono nomath">log="y"</span>: exponentiële groei is dan een rechte lijn.</p>
       <button class="b" data-go="raden">Test je oog →</button></div>
-    <div class="card ov"><span class="num">10.5</span><h4>Konijnen in Australië</h4>
+    <div class="card ov"><span class="num">{H}.5</span><h4>Konijnen in Australië</h4>
       <p>N(t+1) = r·N(t), met r als <b>vrije parameter</b>. Bij r &gt; 1 groeit de populatie, bij r &lt; 1 sterft ze uit. Van 24 konijnen naar meer dan honderd miljoen in tien jaar.</p></div>
-    <div class="card ov"><span class="num">10.6</span><h4>Dichtheidseffecten en logistische groei</h4>
+    <div class="card ov"><span class="num">{H}.6</span><h4>Dichtheidseffecten en logistische groei</h4>
       <p>Hoe meer individuen, hoe minder groei: <b>dichtheidsafhankelijkheid</b>. De groei begint exponentieel en buigt af naar het <b>draagvermogen</b> K: een <span class="nomath">S-curve</span>. Boven K neemt de populatie af, eronder groeit ze.</p></div>
     <div class="card ov"><span class="num">Opg.</span><h4>Miniatuur Australië</h4>
-      <p>Konijnen in hokjes, met een geboorte- en sterftekans. Door het toeval is de groei nooit perfect, maar wel <i>bij benadering</i> exponentieel. Een draagvermogen ontstaat vanzelf als de grashokjes op raken. Meer hierover in hoofdstuk 13.</p></div>
+      <p>Konijnen in hokjes, met een geboorte- en sterftekans. Door het toeval is de groei nooit perfect, maar wel <i>bij benadering</i> exponentieel. Een draagvermogen ontstaat vanzelf als de grashokjes op raken. Meer hierover in hoofdstuk <i>Ruimtelijke groei</i>.</p></div>
     <div class="card ov"><span class="num">✓</span><h4>Test jezelf</h4>
       <p>Negen korte vragen over exponentiële groei, log-schalen en draagvermogen. Bij een fout antwoord mag je het opnieuw proberen.</p>
       <button class="b primary" data-go="quiz">Start de quiz →</button></div>
@@ -339,7 +339,9 @@ const HTML=`
 function mount(host){
 if(host.__appMounted) return; host.__appMounted=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML+'</div>';
+/* {H} in de tekst = nummer van dit hoofdstuk, afgelezen van de titel op de pagina: klopt dus ook na hernummeren */
+const HNR=(document.querySelector('main h1.title .chapter-number')||{textContent:''}).textContent.trim();
+root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML.replace(/Hoofdstuk \{H\}/g,HNR?'Hoofdstuk '+HNR:'Dit hoofdstuk').replace(/\{H\}\./g,HNR?HNR+'.':'')+'</div>';
 const $=s=>root.querySelector(s);
 const urlP=new URLSearchParams(location.search), useUrl=host.hasAttribute('data-url-params');
 const params={get:k=>host.dataset[k]!=null?host.dataset[k]:(useUrl?urlP.get(k):null)};

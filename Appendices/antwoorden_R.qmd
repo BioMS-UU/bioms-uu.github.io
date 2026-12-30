@@ -107,39 +107,36 @@ abline(h=0)
 
 Het resultaat is: 
 
-    Error in rtree(10) : could not find function "rtree" 
+    Error in display.brewer.all() : 
+      could not find function "display.brewer.all"
     
-De functie rtree bestaat dus helemaal niet in R!
+De functie `display.brewer.all` bestaat dus nog helemaal niet in R!
 
 **b.**
 
-Dit print iets in de console: 
-
-    Phylogenetic tree with 10 tips and 9 internal nodes.
-    
-    Tip labels:
-      t2, t3, t6, t9, t4, t7, ...
-    
-    Rooted; includes branch lengths.
-    
-Kennelijk doet dit package iets met fylogenetische bomen.
+Nu krijg je een overzicht van allerlei kleurenpaletten, met links de naam van elk palet. Krijg je nog steeds de foutmelding? Dan heb je het package waarschijnlijk wel geïnstalleerd, maar nog niet ingeladen met `library(RColorBrewer)`.
 
 **c.**
 
-De boom ziet er elke keer anders uit. De 'r' in de functie zal dus wel voor *random* (willekeurig) staan. 
-
-**d.**
-
-Deze past het aantal soorten in de willekeurige boom aan. 
-
-**e.** 
-
-In de tekst van dit hoofdstuk heb je geleerd dat dit kan met `?rtree`, wat een venster opent in Rstudio met uitleg over je functie. Zo kan je bijvoorbeeld alle tip-levels veranderen:
+Bijvoorbeeld met het palet `"Set1"`:
 
 ```{r}
 #| eval: false
-labels <- paste("Soort ",1:5)
-plot(rtree(5,tip.label=labels))
+library(RColorBrewer)
+kleuren <- brewer.pal(3, "Set1")
+
+curve(100*0.5^x, from=0, to=10, col=kleuren[1], lwd=3)
+curve(100*0.7^x, col=kleuren[2], lwd=3, add=TRUE)
+curve(100*0.9^x, col=kleuren[3], lwd=3, add=TRUE)
+```
+
+**d.** 
+
+In het 'help' tabblad van Rstudio (of met `?display.brewer.all` in de console) vind je de uitleg over de functie. Daar staat het argument `colorblindFriendly`, dat standaard op `FALSE` staat:
+
+```{r}
+#| eval: false
+display.brewer.all(colorblindFriendly=TRUE)
 ```
 
 @exr-penguins

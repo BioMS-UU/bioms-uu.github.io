@@ -1,4 +1,4 @@
-/* Competitie-explainer (Biologische Modellen en Statistiek, hoofdstuk 15).
+/* Competitie-explainer (Biologische Modellen en Statistiek).
  * Gebruik in Quarto (één regel, op de plek waar de app moet komen):
  *   <script src="Applets/competitie_explainer.js"></script>                        -> hele app met tabbladen
  *   <script src="Applets/competitie_explainer.js" data-tab="fase"></script>        -> alleen dat onderdeel
@@ -215,7 +215,7 @@ const HTML=`
 </nav>
 
 <section class="panel" id="tab-overzicht">
-  <h2>Hoofdstuk 15 in één oogopslag</h2>
+  <h2>Hoofdstuk {H} in één oogopslag</h2>
   <div class="grid2">
     <div>
       <p>Soorten strijden om voedsel, ruimte of nestplekken. <b>Intraspecifieke</b> competitie is competitie <i>binnen</i> een soort (denk aan de <span class="nomath">Intratuin</span>), <b>interspecifieke</b> competitie is competitie <i>tussen</i> soorten. Hoe meer de niches van twee soorten overlappen, hoe sterker de interspecifieke competitie.</p>
@@ -236,17 +236,17 @@ const HTML=`
   </div>
 
   <div class="cards">
-    <div class="card ov"><span class="num">15.2</span><h4>Competitie binnen en tussen soorten</h4>
+    <div class="card ov"><span class="num">{H}.2</span><h4>Competitie binnen en tussen soorten</h4>
       <p>Binnen een soort overlapt de niche per definitie volledig, dus intraspecifieke competitie om voedsel is meestal het sterkst. Maar toxines, territoria en verjagen kunnen de interspecifieke competitie juist de overhand geven.</p></div>
-    <div class="card ov"><span class="num">15.3</span><h4>Lotka-Volterra competitie</h4>
+    <div class="card ov"><span class="num">{H}.3</span><h4>Lotka-Volterra competitie</h4>
       <p>Twee logistisch groeiende soorten met een gedeeld draagvermogen, plus vier parameters c<sub>11</sub>, c<sub>22</sub>, c<sub>12</sub> en c<sub>21</sub> die de intra- en interspecifieke competitie schalen. Met K = 1 vallen de breuken weg.</p></div>
-    <div class="card ov"><span class="num">15.4</span><h4>Faseruimte van het competitiemodel</h4>
+    <div class="card ov"><span class="num">{H}.4</span><h4>Faseruimte van het competitiemodel</h4>
       <p>Het stappenplan: assen kiezen, nullclines vinden (${N1} = 0 en ${N2} = (1 − c<sub>11</sub>${N1})/c<sub>12</sub>), snijpunten met de assen bepalen, een extreme hoek bekijken en pijltjes omklappen bij elke nullcline.</p>
       <button class="b" data-go="schets">Schets mee →</button></div>
-    <div class="card ov"><span class="num">15.5</span><h4>Coexistentie of exclusie?</h4>
+    <div class="card ov"><span class="num">{H}.5</span><h4>Coexistentie of exclusie?</h4>
       <p>Sterke intraspecifieke competitie: alle pijlen wijzen naar het snijpunt, een <b>attractor</b>. Sterke interspecifieke competitie: het snijpunt is een <b>zadelpunt</b> en de soort die er het meest is wint. Dat heet <i>founder control</i>.</p>
       <button class="b" data-go="fase">Draai aan de competitie →</button></div>
-    <div class="card ov"><span class="num">15.6</span><h4>Evolutionaire vraagstukken</h4>
+    <div class="card ov"><span class="num">{H}.6</span><h4>Evolutionaire vraagstukken</h4>
       <p>Hetzelfde model als <b>invasie-experiment</b>: kan een zeldzame mutant groeien? Drie uitkomsten: niet groeien, samenleven, of de gevestigde populatie vervangen. Bij een zadelpunt kan de mutant niet invaderen, maar de gevestigde soort andersom ook niet.</p></div>
     <div class="card ov"><span class="num">Opg.</span><h4>Opgaven</h4>
       <p>Het "werkelijke" vectorveld en waarom trajectories zichzelf nooit snijden, evenwichten benoemen en trajectories schetsen, cheaters en cooperators in een ODE, en als verdieping parameter fitting op de <i>Paramecium</i>-data van Gause.</p></div>
@@ -311,7 +311,9 @@ const HTML=`
 function mount(host){
 if(host.__appMounted) return; host.__appMounted=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML+'</div>';
+/* {H} in de tekst = nummer van dit hoofdstuk, afgelezen van de titel op de pagina: klopt dus ook na hernummeren */
+const HNR=(document.querySelector('main h1.title .chapter-number')||{textContent:''}).textContent.trim();
+root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML.replace(/Hoofdstuk \{H\}/g,HNR?'Hoofdstuk '+HNR:'Dit hoofdstuk').replace(/\{H\}\./g,HNR?HNR+'.':'')+'</div>';
 const $=s=>root.querySelector(s);
 const urlP=new URLSearchParams(location.search), useUrl=host.hasAttribute('data-url-params');
 const params={get:k=>host.dataset[k]!=null?host.dataset[k]:(useUrl?urlP.get(k):null)};

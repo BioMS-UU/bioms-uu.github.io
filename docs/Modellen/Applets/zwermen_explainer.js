@@ -1,4 +1,4 @@
-/* Zwermen-en-foerageren-explainer (Biologische Modellen en Statistiek, hoofdstuk 16).
+/* Zwermen-en-foerageren-explainer (Biologische Modellen en Statistiek).
  * Gebruik in Quarto (één regel, op de plek waar de app moet komen):
  *   <script src="Applets/zwermen_explainer.js"></script>                        -> hele app met tabbladen
  *   <script src="Applets/zwermen_explainer.js" data-tab="boids"></script>       -> alleen dat onderdeel
@@ -225,7 +225,7 @@ const HTML=`
 </nav>
 
 <section class="panel" id="tab-overzicht">
-  <h2>Hoofdstuk 16 in één oogopslag</h2>
+  <h2>Hoofdstuk {H} in één oogopslag</h2>
   <div class="grid2">
     <div>
       <p>Bij elk model kies je of de <b>toestand, tijd en ruimte</b> <b>discreet</b> (hokjes, hele aantallen, stappen) of <b>continu</b> (elke waarde mogelijk) zijn. Die keuze doet ertoe: een ODE kan je een "atto-vos" van 10<sup class="nomath">−18</sup> vos opleveren, en een grid kan geen vloeiende beweging laten zien.</p>
@@ -238,19 +238,19 @@ const HTML=`
   </div>
 
   <div class="cards">
-    <div class="card ov"><span class="num">16.1</span><h4>Continu of discreet?</h4>
+    <div class="card ov"><span class="num">{H}.1</span><h4>Continu of discreet?</h4>
       <p>Tijd, aantallen en ruimte kun je elk discreet of continu modelleren. Een ODE rekent met continue dichtheden, en dat gaf bij de kanaaltunnel een voorspelling met 10<sup class="nomath">−18</sup> vos: de <b>atto-vos</b>. Een heel klein stukje vos kan geen rabiës verspreiden.</p></div>
-    <div class="card ov"><span class="num">16.2</span><h4>Particle life</h4>
+    <div class="card ov"><span class="num">{H}.2</span><h4>Particle life</h4>
       <p>Honderd punten met decimale coördinaten die elkaar van een afstand aantrekken en van dichtbij afstoten. In <b>pseudocode</b> beschreven, niet in <span class="nomath">R</span>-code. Met meerdere kleuren ontstaan draaiende wormen die lijken te "beslissen": een <b>emergente eigenschap</b> van een <i>toy model</i>.</p></div>
-    <div class="card ov"><span class="num">16.3</span><h4>Zwermpatronen in boids</h4>
+    <div class="card ov"><span class="num">{H}.3</span><h4>Zwermpatronen in boids</h4>
       <p>Elke vogel ziet alleen nabije buren en volgt drie regels: <b>lijn je richting uit</b> met de groep, <b>beweeg naar het midden</b> van de groep, <b>voorkom botsingen</b>. Samen geven die murmuraties. Hiermee wordt echt onderzoek gedaan, bijvoorbeeld naar spreeuwen en haviken.</p>
       <button class="b" data-go="boids">Draai aan de regels →</button></div>
-    <div class="card ov"><span class="num">16.4</span><h4>Aapjes met gedrag</h4>
+    <div class="card ov"><span class="num">{H}.4</span><h4>Aapjes met gedrag</h4>
       <p>Gedragsregels in pseudocode: te weinig apen in de buurt en geen enorme honger? Ren terug naar de groep. Genoeg apen en honger? Loop een willekeurige kant op naar fruit. Zes stukken gevonden? Ga zitten en eet. Virtueel experimenteren is snel, goedkoop en verstoort geen echte apen.</p></div>
-    <div class="card ov"><span class="num">16.5</span><h4>Parameter-sweeps</h4>
+    <div class="card ov"><span class="num">{H}.5</span><h4>Parameter-sweeps</h4>
       <p>Varieer één of twee parameters systematisch en classificeer per waarde de uitkomst, bijvoorbeeld in een tabel of heatmap. Zo zie je welke parameters ertoe doen en of gedrag alleen bij heel specifieke waarden optreedt. Vergelijk het met het bifurcatie-diagram van het predator-prooimodel.</p>
       <button class="b" data-go="sweep">Doe een sweep →</button></div>
-    <div class="card ov"><span class="num">16.6</span><h4>Foeragerende mieren</h4>
+    <div class="card ov"><span class="num">{H}.6</span><h4>Foeragerende mieren</h4>
       <p>Mieren zien elkaar niet, maar ruiken <b>feromonen</b> die ze achterlaten en die ook weer afbreken of verdunnen. Via de omgeving ontstaan zo paadjes naar het voedsel, maar ook de beruchte <b>mierenkring</b> (<i>ant mill</i>) waarin ze eindeloos achter elkaar aan lopen.</p></div>
     <div class="card ov"><span class="num">Opg.</span><h4>Aapjes die gele pixels eten</h4>
       <p>Varieer de eetsnelheid van de aapjes, herhaal elk experiment vijf keer en noteer hoeveel fruit er na 1000 tijdstappen is gevonden. Die tabel analyseer je later bij Statistiek: is het verschil echt, of toeval?</p></div>
@@ -344,7 +344,9 @@ const HTML=`
 function mount(host){
 if(host.__appMounted) return; host.__appMounted=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML+'</div>';
+/* {H} in de tekst = nummer van dit hoofdstuk, afgelezen van de titel op de pagina: klopt dus ook na hernummeren */
+const HNR=(document.querySelector('main h1.title .chapter-number')||{textContent:''}).textContent.trim();
+root.innerHTML='<style>'+STYLE+'</style><div class="app">'+HTML.replace(/Hoofdstuk \{H\}/g,HNR?'Hoofdstuk '+HNR:'Dit hoofdstuk').replace(/\{H\}\./g,HNR?HNR+'.':'')+'</div>';
 const $=s=>root.querySelector(s);
 const urlP=new URLSearchParams(location.search), useUrl=host.hasAttribute('data-url-params');
 const params={get:k=>host.dataset[k]!=null?host.dataset[k]:(useUrl?urlP.get(k):null)};
@@ -633,7 +635,7 @@ const sweep=(()=>{
     bRun.textContent='▶ Start de sweep'; bRun.disabled=false; prog.textContent=`${jobs.length} simulaties van ${T} tijdstappen staan klaar.`;
     lbl.innerHTML='Nog niet gestart.';
     txt.innerHTML=mode==='1'?`Druk op <b>Start</b>. De simulatie draait dan ${REPS} keer voor elk van de ${PARS[par].vals.length} waarden van de ${PARS[par].lab}, met alle andere parameters vast. Elke stip in de grafiek is één run; de lijn verbindt de gemiddelden.`
-      :`Druk op <b>Start</b>. Nu worden twee parameters tegelijk gevarieerd: ${HM.x.vals.length} waarden van de ${HM.x.lab} × ${HM.y.vals.length} waarden van de ${HM.y.lab}, dus ${jobs.length} simulaties. De uitkomsten komen in een tabel die als <b>heatmap</b> is gekleurd, zoals in figuur 16.5 van het hoofdstuk.`; }
+      :`Druk op <b>Start</b>. Nu worden twee parameters tegelijk gevarieerd: ${HM.x.vals.length} waarden van de ${HM.x.lab} × ${HM.y.vals.length} waarden van de ${HM.y.lab}, dus ${jobs.length} simulaties. De uitkomsten komen in een tabel die als <b>heatmap</b> is gekleurd, net als bij de parameter-sweeps in het hoofdstuk.`; }
   function nextJob(){ cur++; if(cur>=jobs.length){ running=false; done=true; bRun.textContent='✓ Klaar'; bRun.disabled=true; finish(); return; }
     const j=jobs[cur]; F=makeFlock(N,1000*cur+7); t=0; acc=0; Pnow=j.P; }
   function finish(){ txt.innerHTML=mode==='1'?`<b>Klaar.</b> ${PARS[par].why}`

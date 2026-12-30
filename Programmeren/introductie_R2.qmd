@@ -532,37 +532,45 @@ Er zijn binnen R nog veel meer manieren om data te plotten, zoals bijvoorbeeld d
 
 R wordt wereldwijd door veel biologen gebruikt. Daarom kun je vaak online veel hulp vinden als je een bepaalde analyse wil uitvoeren met R. Er zijn bijvoorbeeld heel veel `packages` en Rscripts beschikbaar om data te visualiseren, fylogenetische bomen te analyseren, diversiteitsanalyses uit te voeren, *etc.*. Een `package` moet je één keer installeren, en kan je daarna eenvoudig inladen.
 
-**a.** Voer in R de functie `rtree(10)` uit. Wat is je resultaat?
+**a.** Voer in R de functie `display.brewer.all()` uit. Wat is je resultaat?
 
-We installeren het package 'ape' met de onderstaande code en laden deze in (installeren hoeft maar één keer, inladen moet iedere keer dat je Rstudio opnieuw opstart). 
+We installeren het package 'RColorBrewer' met de onderstaande code en laden deze in (installeren hoeft maar één keer, inladen moet iedere keer dat je Rstudio opnieuw opstart). 
 
 ```{r}
 #| eval: false
 
-install.packages("ape") # Installatie. Hoeft maar 1 keer!
-library(ape) # inladen van het package
+install.packages("RColorBrewer") # Installatie. Hoeft maar 1 keer!
+library(RColorBrewer) # inladen van het package
 ```
 
-**b.** Voer nogmaals `rtree(10)` uit. Wat is het resultaat? 
+::: {.callout-tip}
+## Vraagt R iets bij het installeren?
 
-We kunnen de uitkomst uit vraag b ook plotten met R:
+Bij sommige packages krijg je de vraag *"Do you want to install from sources the package which needs compilation?"*. Als je **no** kiest, installeert R gewoon de "kant-en-klare" versie. Dat gaat bijna altijd goed.
+:::
+
+**b.** Voer nogmaals `display.brewer.all()` uit. Wat is het resultaat? 
+
+Met dit package kun je kleuren kiezen die goed bij elkaar passen. Die kun je gebruiken in je eigen grafieken:
 
 ```{r}
 #| eval: false
 
 # installeren hoeft niet meer :)
-library(ape) # inladen
-tree <- rtree(10)
-plot(tree)
+library(RColorBrewer) # inladen
+kleuren <- brewer.pal(3, "Dark2") # 3 kleuren uit het palet "Dark2"
+
+curve(100*0.5^x, from=0, to=10, col=kleuren[1], lwd=3)
+curve(100*0.7^x, col=kleuren[2], lwd=3, add=TRUE)
 ```
 
-**c.** Voer het script een aantal keren uit. Is het resultaat iedere keer hetzelfde? Waar denk je dat de 'r' in rtree voor staat? 
+**c.** Voeg zelf een derde lijn toe met de derde kleur, en kies een ander kleurenpalet dan `"Dark2"`.
 
-**d.** Bestudeer wat het argument `10` doet. 
+**d.** Ongeveer 1 op de 12 mannen is kleurenblind. Zoek op welke argumenten de functie `display.brewer.all` heeft, en laat alleen de paletten zien die ook voor hen geschikt zijn. (tip: zoek in het 'help' tabblad van Rstudio of typ `?display.brewer.all` in de console)
 
-**e.** Bestudeer welke andere argumenten deze functie heeft. 
+Naast packages kan je ook een Rscript inlezen. Dit doet je met de functie `source()`, waar je tussen haakjes aangeeft waar het script te vinden is (dit kan zowel op je computer staan als online). Zo kan je bijvoorbeeld een eerder-gebruikt script in je nieuwe script inladen, of een groot script geschreven door iemand inlezen.
 
-Naast packages kan je ook een Rscript inlezen. Dit doet je met de functie `source()`, waar je tussen haakjes aangeeft waar het script te vinden is (dit kan zowel op je computer staan als online). Zo kan je bijvoorbeeld een eerder-gebruikt script in je nieuwe script inladen, of een groot script geschreven door iemand inlezen. Later in de cursus ga je bijvoorbeeld het `Grind.R` script inlezen vanaf de website van Rob de Boer, maar hier komen we later in de cursus op terug.
+Later in de cursus installeer je nog een package: `grindR`. Daarmee kun je eenvoudig biologische modellen doorrekenen.
 
 :::
 

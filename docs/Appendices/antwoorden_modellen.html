@@ -1631,7 +1631,7 @@ Figuur&nbsp;4: Differentiaalvergelijking.
 </figcaption>
 </figure>
 </div>
-<p><strong>c.</strong> Het script wordt dan heel erg langzaam. ODEs zijn dus precieser, maar dat wordt ook steeds moeilijker voor je computer. Dit is waarom je meestal betere tools gebruikt om ODEs te integreren, zoals Grind (dit R-script zul je later in de cursus zien).</p>
+<p><strong>c.</strong> Het script wordt dan heel erg langzaam. ODEs zijn dus precieser, maar dat wordt ook steeds moeilijker voor je computer. Dit is waarom je meestal betere tools gebruikt om ODEs te integreren, zoals Grind (dit R-package zul je later in de cursus zien).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># SIMPEL SCRIPT VOOR DIFFERENTIAALVERGELIJKING</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Stap 1, definieer beginaantal konijnen en parameters</span></span>
@@ -2178,32 +2178,29 @@ B &amp;= \frac fe
 <p><strong>b.</strong> K beinvloed de breedte van de parabool. De breedte van de parabool hangt af met de snijpunten met de R-as waar <span class="math inline">\(N=0\)</span>. Dit snijpunt komt overeen met de stabiele populatie prooidieren zonder roofdieren. Het eerste snijpunt heeft een negatieve R (<span class="math inline">\(h+R=0\Rightarrow R=-h\)</span>) dus daar kunnen we geen nuttige biologische informatie uit halen. Het andere snijpunt is: <span class="math display">\[b\left(1-\frac RK \right) -d = 0\]</span> <span class="math display">\[1-\frac RK = \frac db\]</span> <span class="math display">\[1-\frac db = \frac RK\]</span> <span class="math display">\[K \left(1-\frac db\right)=R\]</span> Zoals je kan zien heeft <span class="math inline">\(K\)</span> een directe invloed op het snijpunt en dus op de stabiele populatie prooidieren, wat ook logisch is want K wordt meestal gebruikt als de carrying capacity.</p>
 <p><strong>c.</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"https://tbb.bio.uu.nl/rdb/grindR/grind.R"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>grind.R (25-11-2026) was sourced</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parms) {</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state,parms)), {</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> r<span class="sc">*</span>R<span class="sc">*</span>(<span class="dv">1</span> <span class="sc">-</span> R<span class="sc">/</span>K) <span class="sc">-</span> a<span class="sc">*</span>R<span class="sc">*</span>N<span class="sc">/</span>(R<span class="sc">+</span>h)</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    dN <span class="ot">&lt;-</span> c<span class="sc">*</span>a<span class="sc">*</span>R<span class="sc">*</span>N<span class="sc">/</span>(R<span class="sc">+</span>h) <span class="sc">-</span> delta<span class="sc">*</span>N</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="fu">c</span>(dR, dN)))  </span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  }) </span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>}  </span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a><span class="co">#Pas in de regel hieronder K aan: </span></span>
-<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">r=</span><span class="dv">1</span>,<span class="at">K=</span><span class="dv">4</span>,<span class="at">a=</span><span class="dv">1</span>,<span class="at">c=</span><span class="dv">1</span>,<span class="at">delta=</span><span class="fl">0.3</span>,<span class="at">c=</span><span class="dv">1</span>,<span class="at">h=</span><span class="dv">1</span>)  <span class="co">#parameters</span></span>
-<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">R=</span><span class="dv">1</span>,<span class="at">N=</span><span class="fl">0.01</span>) <span class="co">#begin-dichtheden van R en N  </span></span>
-<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>colors[<span class="dv">1</span>] <span class="ot">=</span> <span class="st">"blue"</span> <span class="co">#optioneel, default = 'red'</span></span>
-<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>colors[<span class="dv">2</span>] <span class="ot">=</span> <span class="st">"#FF7F50"</span> <span class="co">#optioneel, default = 'blue'</span></span>
-<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)) <span class="co"># optioneel, maakt 2 plotjes naast elkaar</span></span>
-<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a><span class="fu">plane</span>(<span class="at">xmax=</span><span class="dv">3</span>,<span class="at">ymax=</span><span class="dv">2</span>)</span>
-<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a><span class="fu">run</span>(<span class="at">tstep=</span><span class="fl">0.5</span>, <span class="at">legend=</span>F)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(grindR)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parms) {</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state,parms)), {</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> r<span class="sc">*</span>R<span class="sc">*</span>(<span class="dv">1</span> <span class="sc">-</span> R<span class="sc">/</span>K) <span class="sc">-</span> a<span class="sc">*</span>R<span class="sc">*</span>N<span class="sc">/</span>(R<span class="sc">+</span>h)</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    dN <span class="ot">&lt;-</span> c<span class="sc">*</span>a<span class="sc">*</span>R<span class="sc">*</span>N<span class="sc">/</span>(R<span class="sc">+</span>h) <span class="sc">-</span> delta<span class="sc">*</span>N</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="fu">c</span>(dR, dN)))  </span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  }) </span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>}  </span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="co">#Pas in de regel hieronder K aan: </span></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">r=</span><span class="dv">1</span>,<span class="at">K=</span><span class="dv">4</span>,<span class="at">a=</span><span class="dv">1</span>,<span class="at">c=</span><span class="dv">1</span>,<span class="at">delta=</span><span class="fl">0.3</span>,<span class="at">c=</span><span class="dv">1</span>,<span class="at">h=</span><span class="dv">1</span>)  <span class="co">#parameters</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">R=</span><span class="dv">1</span>,<span class="at">N=</span><span class="fl">0.01</span>) <span class="co">#begin-dichtheden van R en N  </span></span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>colors[<span class="dv">1</span>] <span class="ot">=</span> <span class="st">"blue"</span> <span class="co"># optioneel, standaard is 'blue'</span></span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>colors[<span class="dv">2</span>] <span class="ot">=</span> <span class="st">"#FF7F50"</span> <span class="co"># optioneel, standaard is 'darkorange'</span></span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)) <span class="co"># optioneel, maakt 2 plotjes naast elkaar</span></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a><span class="fu">plane</span>(<span class="at">xmax=</span><span class="dv">3</span>,<span class="at">ymax=</span><span class="dv">2</span>)</span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a><span class="fu">run</span>(<span class="at">tstep=</span><span class="fl">0.5</span>, <span class="at">legend=</span>F)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-21-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-35"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></a></p>
+<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-20-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-35"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></a></p>
 </figure>
 </div>
 </div>
@@ -2368,35 +2365,33 @@ B &amp;= \frac fe
 <p>De vermenigvuldigingstekens zou je natuurlijk weer weg kunnen laten.</p>
 <p><strong>d.</strong> Als er meer substraat (<span class="math inline">\(S\)</span>) is, kan er meer complex (<span class="math inline">\(C_{ES}\)</span>) ontstaan, waardoor er uiteindelijk meer product gevormd wordt. Toch zijn er ook grenzen aan de hoeveelheid product die in één tijdstap gevormd kan worden. De hoeveelheid enzym verandert namelijk niet, en die is ook nodig om de vorming van het product te katalyseren. Als alle enzymen al “bezet” zijn, heeft het geen zin dat er meer substraat beschikbaar is. We verwachten dus dat de snelheid zal verzadigen. Inderdaad, als we de (initiële) reactie-snelheid voor heel veel hoeveelheden substraat berekenen, krijgen we een verzadigde curve:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"https://tbb.bio.uu.nl/rdb/grindR/grind.R"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>grind.R (25-11-2026) was sourced</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parms) {</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state,parms)), { </span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span> k2<span class="sc">*</span>C <span class="sc">-</span> k1<span class="sc">*</span>E<span class="sc">*</span>S <span class="sc">+</span> kcat<span class="sc">*</span>C</span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> k2<span class="sc">*</span>C <span class="sc">-</span> k1<span class="sc">*</span>E<span class="sc">*</span>S</span>
-<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>    dC <span class="ot">&lt;-</span> k1<span class="sc">*</span>E<span class="sc">*</span>S <span class="sc">-</span> kcat<span class="sc">*</span>C <span class="sc">-</span> k2<span class="sc">*</span>C</span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>    dP <span class="ot">&lt;-</span> kcat<span class="sc">*</span>C</span>
-<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="fu">c</span>(dE, dS, dC, dP)))  </span>
-<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>  }) </span>
-<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>prod <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
-<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(conc <span class="cf">in</span> <span class="fu">seq</span>(<span class="dv">100</span>)){</span>
-<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">k1=</span><span class="dv">1</span>,<span class="at">k2=</span><span class="fl">0.2</span>,<span class="at">kcat=</span><span class="dv">1</span>) <span class="co">#Parameters</span></span>
-<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">E=</span><span class="dv">1</span>,<span class="at">S=</span>conc,<span class="at">C=</span><span class="dv">0</span>,<span class="at">P=</span><span class="dv">0</span>) <span class="co">#Starting population sizes</span></span>
-<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>  stapje <span class="ot">&lt;-</span> <span class="fu">run</span>(<span class="at">tmax=</span><span class="dv">1</span>,<span class="at">ymax=</span><span class="dv">3</span>,<span class="at">tstep=</span><span class="dv">1</span>,<span class="at">timeplot=</span>F) </span>
-<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>  prod[conc] <span class="ot">&lt;-</span> stapje[<span class="st">"P"</span>]</span>
-<span id="cb38-19"><a href="#cb38-19" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb38-20"><a href="#cb38-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb38-21"><a href="#cb38-21" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="at">y =</span> prod, <span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">100</span>), <span class="at">col =</span> colors[<span class="dv">4</span>], <span class="at">xlab =</span> <span class="st">"Beginconcentratie substraat"</span>, <span class="at">ylab =</span> <span class="st">"Product na 1 stap"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(grindR)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parms) {</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state,parms)), { </span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span> k2<span class="sc">*</span>C <span class="sc">-</span> k1<span class="sc">*</span>E<span class="sc">*</span>S <span class="sc">+</span> kcat<span class="sc">*</span>C</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> k2<span class="sc">*</span>C <span class="sc">-</span> k1<span class="sc">*</span>E<span class="sc">*</span>S</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    dC <span class="ot">&lt;-</span> k1<span class="sc">*</span>E<span class="sc">*</span>S <span class="sc">-</span> kcat<span class="sc">*</span>C <span class="sc">-</span> k2<span class="sc">*</span>C</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    dP <span class="ot">&lt;-</span> kcat<span class="sc">*</span>C</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="fu">c</span>(dE, dS, dC, dP)))  </span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  }) </span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>prod <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(conc <span class="cf">in</span> <span class="fu">seq</span>(<span class="dv">100</span>)){</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">k1=</span><span class="dv">1</span>,<span class="at">k2=</span><span class="fl">0.2</span>,<span class="at">kcat=</span><span class="dv">1</span>) <span class="co">#Parameters</span></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">E=</span><span class="dv">1</span>,<span class="at">S=</span>conc,<span class="at">C=</span><span class="dv">0</span>,<span class="at">P=</span><span class="dv">0</span>) <span class="co">#Starting population sizes</span></span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>  stapje <span class="ot">&lt;-</span> <span class="fu">run</span>(<span class="at">tmax=</span><span class="dv">1</span>,<span class="at">ymax=</span><span class="dv">3</span>,<span class="at">tstep=</span><span class="dv">1</span>,<span class="at">timeplot=</span>F) </span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>  prod[conc] <span class="ot">&lt;-</span> stapje[<span class="st">"P"</span>]</span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="at">y =</span> prod, <span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">100</span>), <span class="at">col =</span> colors[<span class="dv">4</span>], <span class="at">xlab =</span> <span class="st">"Beginconcentratie substraat"</span>, <span class="at">ylab =</span> <span class="st">"Product na 1 stap"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-22-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-38" title="De hoeveelheid product die in één tijdstap gevormd wordt, verzadigd met substraatconcentratie."><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="672" alt="De hoeveelheid product die in één tijdstap gevormd wordt, verzadigd met substraatconcentratie."></a></p>
+<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-21-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-38" title="De hoeveelheid product die in één tijdstap gevormd wordt, verzadigd met substraatconcentratie."><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672" alt="De hoeveelheid product die in één tijdstap gevormd wordt, verzadigd met substraatconcentratie."></a></p>
 <figcaption>De hoeveelheid product die in één tijdstap gevormd wordt, verzadigd met substraatconcentratie.</figcaption>
 </figure>
 </div>
@@ -2451,19 +2446,19 @@ B &amp;= \frac fe
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>a<span class="ot">=</span><span class="fl">0.4</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>n<span class="ot">=</span><span class="dv">8</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>func <span class="ot">&lt;-</span> <span class="cf">function</span>(V){</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a> <span class="fu">return</span>(V<span class="sc">^</span>n <span class="sc">/</span> (a<span class="sc">^</span>n <span class="sc">+</span> V<span class="sc">^</span>n))</span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(func,<span class="dv">0</span>,<span class="dv">1</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">ylim=</span><span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>,</span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab=</span><span class="st">"afgebrande fractie"</span>,<span class="at">xlab=</span><span class="st">"V"</span>,<span class="at">col=</span><span class="st">"seagreen"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>a<span class="ot">=</span><span class="fl">0.4</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>n<span class="ot">=</span><span class="dv">8</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>func <span class="ot">&lt;-</span> <span class="cf">function</span>(V){</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a> <span class="fu">return</span>(V<span class="sc">^</span>n <span class="sc">/</span> (a<span class="sc">^</span>n <span class="sc">+</span> V<span class="sc">^</span>n))</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(func,<span class="dv">0</span>,<span class="dv">1</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">ylim=</span><span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>,</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab=</span><span class="st">"afgebrande fractie"</span>,<span class="at">xlab=</span><span class="st">"V"</span>,<span class="at">col=</span><span class="st">"seagreen"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-23-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-41"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="672"></a></p>
+<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-22-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-41"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="672"></a></p>
 </figure>
 </div>
 </div>
@@ -2476,22 +2471,22 @@ B &amp;= \frac fe
 <p><strong>a.</strong> We hebben dit concept vaker terug zien komen, bijvoorbeeld in <a href="../Modellen/ruimtelijkegroei.html#exr-loggroeisex" class="quarto-xref">Oefening&nbsp;<span>7.3</span></a> over sexuele reproductie. Hier zagen we een vergelijkbaar faseportret waar met kleine dichtheden geen groei mogelijk is, met grotere dichtheden wel groei mogelijk is, en met nóg grotere dichtheden de groei weer daalt. Hierdoor zagen we logistische groei, maar dan met wat “opstartproblemen”. Hoewel het Fitzhugh-Nagumo model natuurlijk geen populatiegroei beschrijft, is het principe hetzelfde.</p>
 <p><strong>b.</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>a<span class="ot">=</span><span class="sc">-</span><span class="fl">0.2</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>func <span class="ot">&lt;-</span> <span class="cf">function</span>(V){</span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a> <span class="fu">return</span>(<span class="sc">-</span>V <span class="sc">*</span> (V<span class="sc">-</span>a) <span class="sc">*</span> (V<span class="dv">-1</span>))</span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(func,<span class="sc">-</span><span class="fl">0.3</span>,<span class="fl">1.15</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">ylim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>,<span class="fl">0.2</span>), </span>
-<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab=</span><span class="st">""</span>,<span class="at">xlab=</span><span class="st">"V"</span>,<span class="at">col=</span><span class="st">"seagreen"</span>)</span>
-<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
-<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
-<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>,<span class="at">lty=</span><span class="dv">1</span>,<span class="at">col=</span><span class="st">"black"</span>)</span>
-<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span><span class="dv">1</span>,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span>
-<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span>a,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>a<span class="ot">=</span><span class="sc">-</span><span class="fl">0.2</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>func <span class="ot">&lt;-</span> <span class="cf">function</span>(V){</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a> <span class="fu">return</span>(<span class="sc">-</span>V <span class="sc">*</span> (V<span class="sc">-</span>a) <span class="sc">*</span> (V<span class="dv">-1</span>))</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(func,<span class="sc">-</span><span class="fl">0.3</span>,<span class="fl">1.15</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">ylim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>,<span class="fl">0.2</span>), </span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab=</span><span class="st">""</span>,<span class="at">xlab=</span><span class="st">"V"</span>,<span class="at">col=</span><span class="st">"seagreen"</span>)</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>,<span class="at">lty=</span><span class="dv">1</span>,<span class="at">col=</span><span class="st">"black"</span>)</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span><span class="dv">1</span>,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span>a,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-24-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-42"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="672"></a></p>
+<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-23-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-42"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="672"></a></p>
 </figure>
 </div>
 </div>
@@ -2511,22 +2506,22 @@ W &amp;=  -V(V-a)(V-1)\\
 <p><strong>d.</strong></p>
 <p>Het is dezelfde curve als in vraag b! (nogmaals, als we oplossen voor <span class="math inline">\(W\)</span> hoeven we deze alleen maar aan de andere kant van het = teken te zetten)</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>a<span class="ot">=</span><span class="sc">-</span><span class="fl">0.2</span></span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>func <span class="ot">&lt;-</span> <span class="cf">function</span>(V){</span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a> <span class="fu">return</span>(<span class="sc">-</span>V <span class="sc">*</span> (V<span class="sc">-</span>a) <span class="sc">*</span> (V<span class="dv">-1</span>))</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(func,<span class="sc">-</span><span class="fl">0.3</span>,<span class="fl">1.15</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">ylim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>,<span class="fl">0.2</span>), </span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab=</span><span class="st">"W"</span>,<span class="at">xlab=</span><span class="st">"V"</span>,<span class="at">col=</span><span class="st">"seagreen"</span>)</span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>,<span class="at">lty=</span><span class="dv">1</span>,<span class="at">col=</span><span class="st">"black"</span>)</span>
-<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span><span class="dv">1</span>,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span>
-<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span>a,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>a<span class="ot">=</span><span class="sc">-</span><span class="fl">0.2</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>func <span class="ot">&lt;-</span> <span class="cf">function</span>(V){</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a> <span class="fu">return</span>(<span class="sc">-</span>V <span class="sc">*</span> (V<span class="sc">-</span>a) <span class="sc">*</span> (V<span class="dv">-1</span>))</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(func,<span class="sc">-</span><span class="fl">0.3</span>,<span class="fl">1.15</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">ylim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>,<span class="fl">0.2</span>), </span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab=</span><span class="st">"W"</span>,<span class="at">xlab=</span><span class="st">"V"</span>,<span class="at">col=</span><span class="st">"seagreen"</span>)</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>,<span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># x-axis</span></span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>,<span class="at">lty=</span><span class="dv">1</span>,<span class="at">col=</span><span class="st">"black"</span>)</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span><span class="dv">1</span>,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v=</span>a,<span class="at">lty=</span><span class="dv">3</span>,<span class="at">col=</span><span class="st">"grey"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-25-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-43"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" width="672"></a></p>
+<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-24-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-43"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="672"></a></p>
 </figure>
 </div>
 </div>
@@ -2544,34 +2539,34 @@ bW &amp;= V\\
 W &amp;= \frac{V}{b}\\
 \end{align*}\]</span></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># source the grind script</span></span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"https://tbb.bio.uu.nl/rdb/grindR/grind.R"</span>)</span>
-<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="co"># define the model-function so grind can use it</span></span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parms) {</span>
-<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state,parms)), {</span>
-<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    dV <span class="ot">&lt;-</span> <span class="sc">-</span>V<span class="sc">*</span>(V<span class="sc">-</span>a)<span class="sc">*</span>(V<span class="dv">-1</span>) <span class="sc">-</span> W  <span class="co"># dV/dt</span></span>
-<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    dW <span class="ot">&lt;-</span> e<span class="sc">*</span>(V<span class="sc">-</span> b<span class="sc">*</span>W)         <span class="co"># dW/dt </span></span>
-<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="fu">c</span>(dV,dW)))  </span>
-<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>  }) </span>
-<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a><span class="co"># initial values of V and W (a bit above rest potential)</span></span>
-<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">V=</span><span class="fl">0.2</span>,<span class="at">W=</span><span class="dv">0</span>)         </span>
-<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">e=</span><span class="fl">0.001</span>,<span class="at">b=</span><span class="dv">1</span>,<span class="at">a=</span><span class="sc">-</span><span class="fl">0.2</span>)</span>
-<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
-<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a><span class="fu">plane</span>(<span class="at">xmin=</span><span class="sc">-</span><span class="fl">0.3</span>,<span class="at">ymin=</span><span class="sc">-</span><span class="fl">0.05</span>,<span class="at">ymax=</span><span class="fl">0.2</span>,<span class="at">xmax=</span><span class="fl">1.05</span>,<span class="at">portrait=</span>F,<span class="at">vector=</span>T,<span class="at">grid=</span><span class="dv">3</span>)</span>
-<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a><span class="fu">newton</span>(<span class="at">plot=</span>T)</span>
-<span id="cb42-19"><a href="#cb42-19" aria-hidden="true" tabindex="-1"></a><span class="fu">run</span>(<span class="at">tmax=</span><span class="dv">5000</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># load the grindR package</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(grindR)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="co"># define the model-function so grind can use it</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="cf">function</span>(t, state, parms) {</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state,parms)), {</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>    dV <span class="ot">&lt;-</span> <span class="sc">-</span>V<span class="sc">*</span>(V<span class="sc">-</span>a)<span class="sc">*</span>(V<span class="dv">-1</span>) <span class="sc">-</span> W  <span class="co"># dV/dt</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>    dW <span class="ot">&lt;-</span> e<span class="sc">*</span>(V<span class="sc">-</span> b<span class="sc">*</span>W)         <span class="co"># dW/dt </span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(<span class="fu">c</span>(dV,dW)))  </span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>  }) </span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a><span class="co"># initial values of V and W (a bit above rest potential)</span></span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">V=</span><span class="fl">0.2</span>,<span class="at">W=</span><span class="dv">0</span>)         </span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">e=</span><span class="fl">0.001</span>,<span class="at">b=</span><span class="dv">1</span>,<span class="at">a=</span><span class="sc">-</span><span class="fl">0.2</span>)</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a><span class="fu">plane</span>(<span class="at">xmin=</span><span class="sc">-</span><span class="fl">0.3</span>,<span class="at">ymin=</span><span class="sc">-</span><span class="fl">0.05</span>,<span class="at">ymax=</span><span class="fl">0.2</span>,<span class="at">xmax=</span><span class="fl">1.05</span>,<span class="at">portrait=</span>F,<span class="at">vector=</span>T,<span class="at">grid=</span><span class="dv">3</span>)</span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a><span class="fu">newton</span>(<span class="at">plot=</span>T)</span>
+<span id="cb38-19"><a href="#cb38-19" aria-hidden="true" tabindex="-1"></a><span class="fu">run</span>(<span class="at">tmax=</span><span class="dv">5000</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-26-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-44"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="672"></a></p>
+<p><a href="antwoorden_modellen_files/figure-html/unnamed-chunk-25-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-44"><img src="antwoorden_modellen_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" width="672"></a></p>
 </figure>
 </div>
 </div>
 </div>
-<p><strong>f.</strong> Er is nu nogsteeds één evenwicht, maar de pijlen wijzen er niet meer naar toe. Het is nu dus het is een instabiel evenwicht (<code>Grind.R</code> bevestigt dit ook). Er is dus ook geen ‘drempelwaarde’ meer, omdat er geen stabiel evenwicht (rustpotentiaal) is. In plaats daarvan blijft dit systeem oscilleren.</p>
+<p><strong>f.</strong> Er is nu nogsteeds één evenwicht, maar de pijlen wijzen er niet meer naar toe. Het is nu dus het is een instabiel evenwicht (Grind bevestigt dit ook). Er is dus ook geen ‘drempelwaarde’ meer, omdat er geen stabiel evenwicht (rustpotentiaal) is. In plaats daarvan blijft dit systeem oscilleren.</p>
 <p><strong>g.</strong> De sinusknoop van het hart zou een voorbeeld kunnen zijn. De sinusknoop genereert continu actiepotentialen.</p>
 
 

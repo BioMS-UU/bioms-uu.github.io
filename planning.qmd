@@ -6,7 +6,7 @@ Per hoofdstuk zijn er drie vinkjes^[Niemand ziet deze voortgang behalve jijzelf:
 
 -   **Gelezen** (📖): dit vink je zelf af als je het hoofdstuk hebt gelezen (rechtsboven in het hoofdstuk), of direct in de onderstaande tabel.
 -   **Gemaakt** (✏️): wordt afgevinkt als je alle opgaven in het hoofdstuk hebt afgevinkt.
--   **Herkauwd** (🐮): vink je zelf af als je een hoofdstuk opnieuw hebt bekeken voor de toets. Daarna ben je waarschijnlijk wel moo.
+-   **Herkauwd** (🐮): vink je zelf af als je een hoofdstuk opnieuw hebt bekeken voor de toets. Veel hoofdstukken hebben daarvoor een herkauw-**quiz**: afvinken kan na die quiz, of direct in de tabel. Daarna ben je waarschijnlijk wel moo.
 
 Toch fijn om te zien hoe ver je al bent :)
 
@@ -65,12 +65,17 @@ opgaven <- vapply(qmd, function(f) {
   sprintf('"%s.html":[%s]', f, paste0('"', id, '"', recycle0 = TRUE, collapse = ","))
 }, "")
 
+# Hoofdstukken met een quiz onder "## Herkauwen": daar komt een link onder 🐮 naartoe
+quiz <- Filter(function(f) any(grepl("^##\\s+Herkauwen", readLines(paste0(f, ".qmd"), encoding = "UTF-8", warn = FALSE))), qmd)
+
 cat("```{=html}\n",
     '<div class="planning-scroll"><table id="planning-tabel" data-quarto-disable-processing="true">',
     "<thead><tr><th>Datum</th><th>Tijd</th><th>Groep</th><th>Activiteit</th><th>Inhoud</th></tr></thead>\n",
     paste(weken, collapse = "\n"),
     '</table></div>\n<script type="application/json" id="planning-opgaven">{',
-    paste(opgaven, collapse = ","), "}</script>\n```\n", sep = "")
+    paste(opgaven, collapse = ","), "}</script>\n",
+    '<script type="application/json" id="planning-quiz">[',
+    paste0('"', quiz, '.html"', recycle0 = TRUE, collapse = ","), "]</script>\n```\n", sep = "")
 ```
 :::
 

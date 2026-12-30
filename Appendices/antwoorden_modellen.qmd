@@ -703,7 +703,7 @@ plot(tijdserie$t, tijdserie$konijnen, type="l",xlab="Tijd (jaren)",
      ylab="Aantal konijnen", cex.lab=1.5, cex.axis=1.2)
 ```
 
-**c.** Het script wordt dan heel erg langzaam. ODEs zijn dus precieser, maar dat wordt ook steeds moeilijker voor je computer. Dit is waarom je meestal betere tools gebruikt om ODEs te integreren, zoals Grind (dit R-script zul je later in de cursus zien).
+**c.** Het script wordt dan heel erg langzaam. ODEs zijn dus precieser, maar dat wordt ook steeds moeilijker voor je computer. Dit is waarom je meestal betere tools gebruikt om ODEs te integreren, zoals Grind (dit R-package zul je later in de cursus zien).
 
 ```{r}
 #| eval: false 
@@ -1328,15 +1328,10 @@ $$\frac 1a(h+R)\left(b\left(1-\frac{R}{K}\right)-d\right)=N$$
 
 **c.**
 
-```{r, results='hide',warning=FALSE,echo=FALSE,message=FALSE}
-
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
-
-```
-
 ```{r}
 #| eval: true
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
+#| message: false
+library(grindR)
 model <- function(t, state, parms) {
   with(as.list(c(state,parms)), {
     dR <- r*R*(1 - R/K) - a*R*N/(R+h)
@@ -1349,8 +1344,8 @@ model <- function(t, state, parms) {
 p <- c(r=1,K=4,a=1,c=1,delta=0.3,c=1,h=1)  #parameters
 s <- c(R=1,N=0.01) #begin-dichtheden van R en N  
 
-colors[1] = "blue" #optioneel, default = 'red'
-colors[2] = "#FF7F50" #optioneel, default = 'blue'
+colors[1] = "blue" # optioneel, standaard is 'blue'
+colors[2] = "#FF7F50" # optioneel, standaard is 'darkorange'
 par(mfrow=c(1,2)) # optioneel, maakt 2 plotjes naast elkaar
 
 plane(xmax=3,ymax=2)
@@ -1612,8 +1607,9 @@ Als er meer substraat ($S$) is, kan er meer complex ($C_{ES}$) ontstaan, waardoo
 
 ```{r}
 #| fig-cap: "De hoeveelheid product die in één tijdstap gevormd wordt, verzadigd met substraatconcentratie."
+#| message: false
 
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
+library(grindR)
 
 model <- function(t, state, parms) {
   with(as.list(c(state,parms)), { 
@@ -1810,8 +1806,9 @@ W &= \frac{V}{b}\\
 \end{align*}
 
 ```{r results='hide'}
-# source the grind script
-source("https://tbb.bio.uu.nl/rdb/grindR/grind.R")
+#| message: false
+# load the grindR package
+library(grindR)
 
 # define the model-function so grind can use it
 model <- function(t, state, parms) {
@@ -1832,7 +1829,7 @@ run(tmax=5000)
 ```
 
 **f.**
-Er is nu nogsteeds één evenwicht, maar de pijlen wijzen er niet meer naar toe. Het is nu dus het is een instabiel evenwicht (`Grind.R` bevestigt dit ook). Er is dus ook geen 'drempelwaarde' meer, omdat er geen stabiel evenwicht (rustpotentiaal) is. In plaats daarvan blijft dit systeem oscilleren.
+Er is nu nogsteeds één evenwicht, maar de pijlen wijzen er niet meer naar toe. Het is nu dus het is een instabiel evenwicht (Grind bevestigt dit ook). Er is dus ook geen 'drempelwaarde' meer, omdat er geen stabiel evenwicht (rustpotentiaal) is. In plaats daarvan blijft dit systeem oscilleren.
 
 **g.**
 De sinusknoop van het hart zou een voorbeeld kunnen zijn. De sinusknoop genereert continu actiepotentialen.
